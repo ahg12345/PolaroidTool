@@ -1,0 +1,86 @@
+{
+  "checks": {},
+  "preset_apply": {
+    "ok": true,
+    "effect": "polaroid600",
+    "style": "Polaroid 600 / i-Type"
+  },
+  "caption_template": {
+    "ok": true,
+    "captions": [
+      "22.12.2026 · 01/2",
+      "22.12.2026 · 02/2"
+    ]
+  },
+  "favorites": {
+    "starred": true,
+    "hidden_others": true
+  },
+  "compare": {
+    "rect": [
+      108,
+      34
+    ],
+    "toggled": true,
+    "image_changed": true
+  },
+  "clipboard": {
+    "null": false,
+    "size": [
+      1039,
+      1264
+    ]
+  },
+  "current_png": {
+    "exists": true,
+    "bytes": 1574227
+  },
+  "search": {
+    "current": "sample-3.jpg"
+  },
+  "autosave": {
+    "ok": true
+  },
+  "project_pack": {
+    "ok": true,
+    "names": [
+      "photos/01_sample-1.jpg",
+      "photos/02_sample-3.jpg",
+      "project.ptproj",
+      "manifest.json"
+    ]
+  },
+  "project_pack_reopen": {
+    "ok": true,
+    "loaded": 2,
+    "captions": [
+      "22.12.2026 · 01/2",
+      "22.12.2026 · 02/2"
+    ]
+  },
+  "diagnostics": {
+    "has_version": true,
+    "has_frame": true
+  },
+  "language_switch": {
+    "english_add_button": "Add folder",
+    "back_to_russian": "Добавить папку"
+  },
+  "welcome_dialog": {
+    "title": "Добро пожаловать в Polaroid Tool",
+    "icon_ok": true,
+    "main_icon_ok": true,
+    "buttons": [
+      "Начать работу",
+      "Загрузить примеры",
+      "Выбрать мои фотографии"
+    ],
+    "size": [
+      760,
+      533
+    ]
+  },
+  "onboarding_flow": {
+    "seen_after": true
+  }
+}

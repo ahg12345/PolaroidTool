@@ -1,0 +1,104 @@
+{
+  "onefile_welcome": {
+    "pid": 10960,
+    "poll": null,
+    "windows": [
+      {
+        "hwnd": 1247404,
+        "pid": 13720,
+        "title": "Добро пожаловать в Polaroid Tool",
+        "cls": "Qt6121QWindowIcon",
+        "rect": [
+          270,
+          184,
+          1046,
+          758
+        ]
+      },
+      {
+        "hwnd": 6358308,
+        "pid": 13720,
+        "title": "Polaroid Tool",
+        "cls": "Qt6121QWindowIcon",
+        "rect": [
+          0,
+          0,
+          1336,
+          959
+        ]
+      }
+    ],
+    "settings_exists": true,
+    "custom_styles_exists": true,
+    "log_exists": true,
+    "settings_language": "ru",
+    "onboarding_seen": false,
+    "log_tail": "2026-12-22 00:56:36,338 | MainThread | INFO | Шрифт интерфейса: Segoe UI Variable Text\n2026-12-22 00:56:36,407 | polaroid-vsync | INFO | FrameClock: DWM-поток запущен\n2026-12-22 00:56:36,407 | MainThread | INFO | Программа запущена\n2026-12-22 00:56:36,608 | fonts | INFO | Найдено шрифтов: 312\n"
+  },
+  "cli_version": {
+    "returncode": 0,
+    "stdout": "2.0.0\n",
+    "stderr": ""
+  },
+  "cli_export": {
+    "returncode": 0,
+    "stdout": "{\n  \"app\": \"Polaroid Tool\",\n  \"version\": \"2.0.0\",\n  \"input_files\": 1,\n  \"jobs\": 1,\n  \"outputs\": [\n    {\n      \"format\": \"jpg\",\n      \"files\": 1\n    },\n    {\n      \"format\": \"pdf\",\n      \"path\": \"C:\\\\Users\\\\Andrei\\\\Documents\\\\deepseek-harness\\\\default-workspace\\\\polaroid-review\\\\package_test\\\\cli_output\\\\cards.pdf\",\n      \"pages\": 1\n    }\n  ],\n  \"failed\": [],\n  \"ok\": true\n}\n",
+    "stderr": ""
+  },
+  "cli_export_files": [
+    "01_sample-1.jpg",
+    "cards.pdf"
+  ],
+  "portable_contents": [
+    "CHANGELOG.md",
+    "LICENSE",
+    "PolaroidTool.exe",
+    "PolaroidToolCLI.exe",
+    "README.en.md",
+    "README.md",
+    "START_HERE_RU.txt",
+    "THIRD_PARTY_NOTICES.md",
+    "_internal"
+  ],
+  "portable_welcome": {
+    "pid": 23396,
+    "poll": null,
+    "windows": [
+      {
+        "hwnd": 1967994,
+        "pid": 23396,
+        "title": "Добро пожаловать в Polaroid Tool",
+        "cls": "Qt6121QWindowIcon",
+        "rect": [
+          270,
+          184,
+          1046,
+          758
+        ]
+      },
+      {
+        "hwnd": 5899700,
+        "pid": 23396,
+        "title": "Polaroid Tool",
+        "cls": "Qt6121QWindowIcon",
+        "rect": [
+          0,
+          0,
+          1336,
+          959
+        ]
+      }
+    ],
+    "settings_exists": true,
+    "custom_styles_exists": true,
+    "log_exists": true,
+    "settings_language": "ru",
+    "onboarding_seen": false,
+    "log_tail": "2026-12-22 00:56:48,886 | MainThread | INFO | Шрифт интерфейса: Segoe UI Variable Text\n2026-12-22 00:56:48,960 | polaroid-vsync | INFO | FrameClock: DWM-поток запущен\n2026-12-22 00:56:48,960 | MainThread | INFO | Программа запущена\n2026-12-22 00:56:49,192 | fonts | INFO | Найдено шрифтов: 312\n"
+  },
+  "portable_cli": {
+    "returncode": 0,
+    "stdout": "2.0.0\n",
+    "stderr": ""
+  }
+}

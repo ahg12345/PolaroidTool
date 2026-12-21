@@ -1,0 +1,225 @@
+{
+  "steps": [],
+  "checks": {
+    "import": true,
+    "undo_redo_ok": true,
+    "caption_uses_russian_capable_font": true
+  },
+  "ui_font": "Segoe UI",
+  "ui_font_supports_cyrillic": true,
+  "font_choice": {
+    "name": "Segoe UI",
+    "path": "C:\\WINDOWS\\Fonts\\segoeui.ttf",
+    "supports_russian": true
+  },
+  "empty_controls_enabled": {
+    "add_button": true,
+    "clear_button": false,
+    "orient": false,
+    "orient_all_button": false,
+    "orient_auto_button": false,
+    "h_slider": false,
+    "v_slider": false,
+    "z_slider": false,
+    "reset_button": false,
+    "center_button": false,
+    "caption_edit": false,
+    "font_combo": false,
+    "size_slider": false,
+    "reset_caption_button": false,
+    "apply_all_button": false,
+    "export_button": false,
+    "print_button": false
+  },
+  "orientation_layout": {
+    "width": 265,
+    "min_width": 265,
+    "cell": 128.5,
+    "longest_label": 96
+  },
+  "plus_button": {
+    "hit_rect_width": 46.0,
+    "hover": true,
+    "menu_actions": [
+      "Выбрать фотографии…",
+      "Выбрать папку…"
+    ],
+    "folder_dialog_calls": 1,
+    "photo_dialog_calls": 1
+  },
+  "load": {
+    "ok": true,
+    "order": [
+      "sample-1.jpg",
+      "sample-3.jpg",
+      "sample-7.jpg",
+      "sample-16.jpg"
+    ],
+    "loaded": 4,
+    "failed": []
+  },
+  "loaded_controls_enabled": {
+    "add_button": true,
+    "clear_button": true,
+    "orient": true,
+    "orient_all_button": true,
+    "orient_auto_button": true,
+    "h_slider": true,
+    "v_slider": true,
+    "z_slider": true,
+    "reset_button": true,
+    "center_button": true,
+    "caption_edit": true,
+    "font_combo": true,
+    "size_slider": true,
+    "reset_caption_button": true,
+    "apply_all_button": true,
+    "export_button": true,
+    "print_button": true
+  },
+  "font_fallback_ui": {
+    "selected_bad_font": "Google Sans Flex",
+    "fallback_activated": true,
+    "warning": "Шрифт «Google Sans Flex» не содержит часть символов — подпись нарисована запасным шрифтом"
+  },
+  "undo_redo": {
+    "caption": [
+      "Вторая подпись",
+      "",
+      "Вторая подпись"
+    ],
+    "crop_h": [
+      42,
+      0,
+      42
+    ],
+    "rotation": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "effect": [
+      "polaroid600",
+      null,
+      "polaroid600"
+    ],
+    "undo_action_enabled": true
+  },
+  "ui_state": {
+    "effect": "polaroid600",
+    "caption": "Лето 2026 — тест подписи",
+    "jobs": 4,
+    "job_to_srgb": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "format": "PDF 88 × 107 мм  ·  фото 79 × 79 мм  ·  качество 100%"
+  },
+  "direct_export": {
+    "ok": true,
+    "seconds": 1.82,
+    "size_mb": 5.519,
+    "pages": 4,
+    "failed": [],
+    "progress": [
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "file_bytes": 5787360
+  },
+  "ui_export": {
+    "ok": true,
+    "file_bytes": 5787360,
+    "messages": [
+      [
+        "info",
+        "PDF сохранён:\nC:\\Users\\Andrei\\Documents\\deepseek-harness\\default-workspace\\polaroid-review\\fixed_artifacts\\ui_export_fixed.pdf\n\nСтраниц: 4\nРазмер: 5.5 МБ"
+      ]
+    ]
+  },
+  "project_roundtrip": {
+    "ok": true,
+    "equal": true
+  },
+  "bad_file_ui": {
+    "failed": true,
+    "error": "cannot identify image file 'C:\\\\Users\\\\Andrei\\\\Documents\\\\deepseek-harness\\\\default-workspace\\\\polar",
+    "row_text": "broken_test.jpg — ошибка: cannot identify image file 'C:\\\\Users\\\\Andrei\\\\Documents\\\\deepseek-…",
+    "status": "Готово: 0 фото добавлено · ошибок загрузки: 1 — подробности в списке и логе"
+  },
+  "drop_paths": {
+    "count": 12,
+    "are_paths": true,
+    "already_loaded_excluded": true,
+    "contains_heic": false
+  },
+  "persistence": {
+    "font": "Segoe UI",
+    "geometry_len": 88
+  },
+  "print_dialog_init": {
+    "printers": 6,
+    "native": true,
+    "papers": 28,
+    "specs": 4,
+    "status": "Карточек: 4  ·  листов: 4"
+  },
+  "print_dialog_preview": {
+    "has_image": true,
+    "note": "Минимальные поля принтера для этой бумаги: слева 3.0, сверху 3.0, справа 3.0, снизу 3.0 мм. Красный пунктир на схеме — печатаемая область."
+  },
+  "print_l8050": {
+    "EPSON L8050 Series": {
+      "form": "10x15 Без полей",
+      "form_id": 10000,
+      "chosen_paper_id": 10000,
+      "eff_borderless": true,
+      "note": "Без полей: форма «10x15 Без полей». Заход за край закрывает белую кромку при неточной подаче."
+    },
+    "L8050 Series(Сеть)": {
+      "form": "10x15 Без полей",
+      "form_id": 10000,
+      "chosen_paper_id": 10000,
+      "eff_borderless": true,
+      "note": "Без полей: форма «10x15 Без полей». Заход за край закрывает белую кромку при неточной подаче."
+    }
+  },
+  "giant_sheet_guard": {
+    "status": "Слишком большой лист: 10000 × 10000 мм. Уменьшите размер бумаги, чтобы не переполнить память.",
+    "specs": 0,
+    "has_image": false
+  },
+  "frame_size_guard": {
+    "rejected": true,
+    "message": "Слишком большой кадр: каждая сторона — не больше 400 мм"
+  },
+  "small_screen": [
+    1366,
+    740
+  ],
+  "close_during_export": {
+    "started": true,
+    "question_calls": 1,
+    "finished": true,
+    "window_visible": false,
+    "output_exists": false,
+    "status": "Экспорт отменён"
+  }
+}

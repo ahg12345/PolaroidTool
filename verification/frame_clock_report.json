@@ -1,0 +1,29 @@
+{
+  "screen_refresh_rate": 100.0,
+  "clock_source": "DWM/vsync · экран 100 Гц",
+  "measured_hz": 100.01,
+  "ticks": 200,
+  "interval_ms_avg": 9.999,
+  "interval_ms_min": 8.864,
+  "interval_ms_median": 10.006,
+  "interval_ms_max": 11.045,
+  "spring_by_refresh": {
+    "30": {
+      "settled_seconds": 0.6,
+      "x_at_0_2s": 1.10282
+    },
+    "60": {
+      "settled_seconds": 0.6,
+      "x_at_0_2s": 1.10443
+    },
+    "100": {
+      "settled_seconds": 0.59,
+      "x_at_0_2s": 1.10443
+    }
+  },
+  "tween_420ms": {
+    "value_at_210ms": 0.5,
+    "value_at_420ms": 1.0,
+    "finished": true
+  }
+}

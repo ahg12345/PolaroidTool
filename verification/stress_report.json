@@ -1,0 +1,14 @@
+{
+  "requested": 61,
+  "elapsed_seconds": 17.67,
+  "pages": 60,
+  "failed": [
+    {
+      "index": 29,
+      "path": "C:\\Users\\Andrei\\Documents\\deepseek-harness\\default-workspace\\polaroid-review\\fixed_artifacts\\нет-такого-файла.jpg",
+      "error": "[Errno 2] No such file or directory: 'C:\\\\Users\\\\Andrei\\\\Documents\\\\deepseek-harness\\\\default-workspace\\\\polaroid-review\\\\fixed_artifacts\\\\нет-такого-файла.jpg'"
+    }
+  ],
+  "size_mb": 61.61,
+  "output": "C:\\Users\\Andrei\\Documents\\deepseek-harness\\default-workspace\\polaroid-review\\fixed_artifacts\\stress_60_fixed.pdf"
+}
