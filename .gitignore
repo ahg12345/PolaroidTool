@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+release/
+.export_cache/
+.project_cache/
+.autosave.ptproj
+style_presets.json
+polaroid_tool.log
+polaroid_fault.log
+tests/_work_*/
+.pytest_cache/
