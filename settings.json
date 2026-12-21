@@ -1,0 +1,46 @@
+{
+  "theme": "system",
+  "unit": "mm",
+  "bleed_mm": 0.0,
+  "hints": true,
+  "bleed_v": 2,
+  "fx_thumb_photo": false,
+  "print": {
+    "printer": "EPSON L3210 Series",
+    "paper": "10×15 см  ·  10 x 15 cm (4 x 6 in)",
+    "landscape": false,
+    "custom_w": 100.0,
+    "custom_h": 150.0,
+    "copies": 1,
+    "margin": 0.0,
+    "gap": 0.0,
+    "off_x": 0.0,
+    "off_y": 0.0,
+    "rotate": false,
+    "marks": false,
+    "dpi": 600,
+    "color_mode": "printer",
+    "device": "",
+    "proof": "",
+    "intent": 1,
+    "bpc": true,
+    "driver_dialog": true
+  },
+  "fx_params": {
+    "polaroid600": {
+      "strength": 100,
+      "brightness": 4,
+      "contrast": -8,
+      "saturation": -10,
+      "warmth": 12,
+      "tint": 3,
+      "fade": 24,
+      "softness": 14,
+      "grain": 22,
+      "vignette": 30
+    }
+  },
+  "fx_fav": [
+    "polaroid600"
+  ]
+}

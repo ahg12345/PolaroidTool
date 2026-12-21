@@ -1,0 +1,2 @@
+# Необязательно: кадрирование по лицу (OpenCV Haar cascade).
+opencv-python-headless>=4.10
