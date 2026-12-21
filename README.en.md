@@ -1,126 +1,89 @@
 # Polaroid Tool 2.0
 
-**A desktop instant-photo studio for Windows.** Load photos, pick a
-Polaroid / Instax / ZINK frame, crop, add a caption and a film effect,
-then export PDFs/images or print directly to EPSON L8050 / L3210.
+**Turns ordinary photos into beautiful instant-film cards.**
 
-<img src="assets/icon_256.png" width="72" align="right" alt="Polaroid Tool icon">
+Load your photos, pick a frame, move the picture inside it, add a caption and
+a film effect, then save the finished cards as PDF, JPG or PNG. You can also
+print them on a home printer.
 
-![Main window](screenshots/after_loaded_1320x960.png)
+![Polaroid Tool](screenshots/after_loaded_1320x960.png)
 
-[Русский README](README.md) · [Changelog](CHANGELOG.md) ·
-[Print checklist](PRINT_CHECKLIST.md) ·
-[Quick guide (RU)](GUIDE_SHORT_RU.md) ·
-[Full user guide (RU)](USER_GUIDE_RU.md) ·
-[GitHub release text (RU)](GITHUB_RELEASE_BODY_RU.md)
+## Download and run
 
-## Core
+### 👉 [Download Polaroid Tool 2.0](https://github.com/ahg12345/PolaroidTool/releases/latest)
 
-- 16 instant-film formats + custom frame sizes.
-- Mouse crop, zoom, rotation, draggable captions, 12 film effects.
-- Cyrillic-aware font fallback, ICC → sRGB, HEIC/HEIF, Undo/Redo and
-  Drag-and-Drop.
-- 300 dpi PDF export, multi-page printing with hardware margins, borderless
-  forms and cut marks.
-- Monitor-synchronised UI animations (`FrameClock`: DWM/vsync on Windows,
-  `QScreen.refreshRate()` fallback).
-- Custom icon in the window, taskbar, executables, installer and shortcuts.
-- First-run guide: four steps, “Load examples” and “Choose my photos”.
+1. On the release page, download **`PolaroidTool-Setup-2.0.0.exe`**.
+2. Open the downloaded file. If Windows asks for permission, choose
+   **More info → Run anyway**.
+3. Follow the installer. A **Polaroid Tool** shortcut will appear in the
+   Start menu and on the Desktop.
+4. Open the shortcut. On the first run, a short four-step guide is shown.
 
-## 20 features in 2.0
+**Prefer no installation?** Download `PolaroidTool-Portable-2.0.0.zip`,
+extract it into any folder and run `PolaroidTool.exe`.
 
-1. Single-card and batch export to JPG / PNG / WebP.
-2. Print sheets A4/A3/A5/10×15/13×18/Letter to PDF/PNG/JPG/WebP.
-3. Caption templates (`{index}`, `{total}`, `{date}`, `{exif_date}`, …).
-4. Style presets (built-in + custom, `.ptpreset` import/export).
-5. Session autosave/recovery and recent projects.
-6. Before/after effect comparison.
-7. Named print presets (printer, paper, media, margins, colour, DEVMODE).
-8. Optional face-centred crop (`opencv-python-headless`).
-9. Headless CLI for batch processing.
-10. 22-language UI catalog including Thai and Ukrainian
-    (see `polaroid_translations.json`).
-11. Copy current card to clipboard (`Ctrl+Shift+C`).
-12. Batch image ZIP with `manifest.json`.
-13. Portable single-file `.ptpack` projects.
-14. Favorites (`Ctrl+D`) and “favorites only” filter.
-15. Photo/EXIF information dialog.
-16. File-name templates (`{index:02d}_{stem}_{date}`).
-17. Diagnostics report (versions, fonts, ICC, printers, display).
-18. Built-in test print sheet.
-19. Find photo by name (`Ctrl+F`).
-20. Drag-and-drop `.ptproj` / `.ptpack` projects into the window.
+No Python or extra software is required. Windows 10 or 11 is enough.
 
-## Ready Windows builds
+## What it can do
 
-- `PolaroidTool-Setup-2.0.0.exe` — per-user installer, Start Menu shortcut,
-  optional desktop icon and `.ptproj` / `.ptpack` associations.
-- `PolaroidTool-Portable-2.0.0.zip` — extract anywhere, run
-  `PolaroidTool.exe`; settings and projects stay beside the exe.
-- `PolaroidTool-2.0.0-windows-x64.exe` — single standalone executable.
-- `PolaroidToolCLI-2.0.0.exe` — console build for batch work.
-- `SHA256SUMS.txt` — checksums.
+- 16 frames: Polaroid, Instax, ZINK, Kodak and more.
+- Custom frame width, height and margins.
+- Drag-to-crop, mouse-wheel zoom and rotation.
+- Captions and 12 instant-film looks.
+- “Original” button to compare before and after.
+- Export to PDF, JPG, PNG or WebP.
+- Print at home, including EPSON L8050 / L3210.
+- Projects, autosave, favorites and search.
+- 22 interface languages.
+- Works offline, with no ads and no subscription.
 
-The builds embed version 2.0.0 and the app icon. They are not signed with a
-commercial certificate, so SmartScreen may ask for confirmation; verify SHA-256.
+## How to add photos
 
-## Install from source
+Use any method:
 
-Windows 10/11, Python 3.11+ (tested on 3.15.2):
+- The **“+” button** in the empty preview → “Choose photos…” or “Choose folder…”.
+- **“Add folder”** on the left.
+- **File → Add photos…** (`Ctrl+O`) or **File → Add folder…** (`Ctrl+Shift+O`).
+- **Drag photos or a folder** from Explorer into the program window.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python PolaroidTool.py
-```
+Supported: **JPG, PNG, WebP, HEIC and HEIF**. Convert TIFF/BMP to JPG or PNG first.
 
-Optional face detection:
+## How to make a card
 
-```powershell
-python -m pip install -r requirements-optional.txt
-```
+1. Pick a photo in the list on the left.
+2. Pick a frame at the top.
+3. Drag the photo to reposition it. Use the mouse wheel to zoom. Press `R`
+   or use the round button to rotate.
+4. Click an effect under the preview.
+5. Type a caption in the “Text” field, pick a font and size. The caption can
+   also be dragged around the card.
 
-## CLI
+## Save or print
 
-```powershell
-python PolaroidTool.py --cli --help
+- **`Ctrl+E`** — save all cards to one PDF.
+- **File → Export current card to image…** — JPG, PNG or WebP.
+- **File → Batch export images…** — save every card to a folder.
+- **`Ctrl+P`** — print. Printer and paper settings can be saved as a preset.
+- **`Ctrl+S`** — save the project; **`Ctrl+Shift+S`** — save as…
+- **`Ctrl+Shift+C`** — copy the finished card to the clipboard.
 
-python PolaroidTool.py --cli `
-  --input "C:\photos" --output "C:\out" `
-  --formats pdf,jpg,png,zip --effect polaroid600 `
-  --caption "{exif_date} · {index:02d}/{total}" `
-  --sheet A4 --sheet-format pdf --quiet
-```
+## If something goes wrong
 
-The CLI writes JSON to stdout, progress to stderr, and skips unreadable
-files while reporting them in `failed`.
+- **A photo won’t open** — check its format: JPG, PNG, WebP, HEIC or HEIF.
+- **Captions show squares** — choose another font.
+- **Nothing prints** — check the printer and paper, then make a test sheet
+  from the Help menu.
+- **Windows says “Unknown publisher”** — the app has no paid signing
+  certificate. Choose “More info → Run anyway” and download only from this page.
+- **Need more help** — open the [short guide (RU)](GUIDE_SHORT_RU.md) or the
+  [full user guide (RU)](USER_GUIDE_RU.md).
 
-## Tests
+## Documentation and source
 
-```powershell
-$env:PYTHONIOENCODING = "utf-8"
-python -m unittest discover -s tests -p "test_*.py" -v
-$env:QT_QPA_PLATFORM = "offscreen"
-$env:POLAROID_NO_RECOVERY = "1"
-python tests/gui_smoke.py
-python tests/release_gui_smoke.py
-python tests/frame_clock_probe.py
-```
+- [Short guide (Russian)](GUIDE_SHORT_RU.md)
+- [Full guide (Russian)](USER_GUIDE_RU.md)
+- [What’s new](CHANGELOG.md)
+- [MIT License](LICENSE)
 
-## Building executables
-
-```powershell
-python -m pip install pyinstaller
-powershell -ExecutionPolicy Bypass -File tools/build_windows.ps1
-iscc tools/PolaroidTool.iss   # Inno Setup 6.7+ or 7 in PATH
-```
-
-The script builds the standalone GUI exe, console CLI exe and the portable
-directory under `dist/`. The installer takes the portable files from there.
-
-## License
-
-Code is licensed under [MIT](LICENSE). Third-party libraries and fonts:
-see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Polaroid, Instax and
-other trademarks belong to their respective owners.
+Polaroid, Instax, ZINK, Kodak, EPSON and other names belong to their owners.
+This project is not affiliated with them.
