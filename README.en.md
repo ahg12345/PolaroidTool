@@ -6,7 +6,7 @@ Load your photos, pick a frame, move the picture inside it, add a caption and
 a film effect, then save the finished cards as PDF, JPG or PNG. You can also
 print them on a home printer.
 
-![Polaroid Tool](screenshots/after_loaded_1320x960.png)
+![Polaroid Tool](https://github.com/ahg12345/PolaroidTool/blob/main/after_loaded_1320x960.png?raw=true)
 
 ## Download and run
 

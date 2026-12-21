@@ -6,7 +6,7 @@
 и сохраните готовые карточки в PDF, JPG или PNG. Можно печатать сразу на
 домашнем принтере.
 
-![Так выглядит программа](screenshots/after_loaded_1320x960.png)
+![Так выглядит программа](https://github.com/ahg12345/PolaroidTool/blob/main/after_loaded_1320x960.png?raw=true)
 
 ## Скачать и запустить
 
