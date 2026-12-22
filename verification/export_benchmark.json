@@ -1,0 +1,23 @@
+{
+  "old": {
+    "label": "2.1.0",
+    "save18_seconds": 0.5398,
+    "adjust25_seconds": 1.3838,
+    "card_px": [
+      1039,
+      1264
+    ]
+  },
+  "new": {
+    "label": "2.2.0",
+    "save18_seconds": 0.4948,
+    "adjust25_seconds": 1.406,
+    "card_px": [
+      1039,
+      1264
+    ]
+  },
+  "save_speedup_percent": 8.3,
+  "adjust_speedup_percent": -1.6,
+  "note": "Same Windows machine, PIL card 1039x1264, JPG quality 95; short microbenchmark."
+}

@@ -150,10 +150,13 @@ png_path = OUT / "current_card.png"
 orig_save = QFileDialog.getSaveFileName
 QFileDialog.getSaveFileName = staticmethod(
     lambda *a, **k: (str(png_path), "PNG (*.png)"))
+orig_dpi_prompt = m.ask_export_dpi
+m.ask_export_dpi = lambda *a, **k: 300
 try:
     win.export_current_image()
 finally:
     QFileDialog.getSaveFileName = orig_save
+    m.ask_export_dpi = orig_dpi_prompt
 report["current_png"] = {"exists": png_path.exists(),
                          "bytes": png_path.stat().st_size
                          if png_path.exists() else 0}
@@ -304,6 +307,35 @@ report["features_2_1"]["watermark_dialog_applied"] = win.watermark_text == "Ав
 if not (win.cur.adjust["brightness"] == 33
         and win.watermark_text == "Автор"):
     raise RuntimeError(f"Диалоги новых функций не сработали: {report['features_2_1']}")
+
+# 10c. Новинки 2.2: цветовые сценарии, положение/прозрачность знака, DPI.
+orig_get_item = m.dlg_get_item
+orig_get_int = m.dlg_get_int
+try:
+    win.apply_color_look("Яркие цвета", m.COLOR_LOOKS[1][1])
+    pump(app, 0.2)
+    m.dlg_get_item = lambda *a, **k: ("По центру", True)
+    win.set_watermark_position_dialog()
+    m.dlg_get_int = lambda *a, **k: (100, True)
+    win.set_watermark_opacity_dialog()
+    m.dlg_get_item = lambda *a, **k: ("150 dpi — лёгкие файлы", True)
+    dpi = m.ask_export_dpi(win, "Проверка DPI")
+finally:
+    m.dlg_get_item = orig_get_item
+    m.dlg_get_int = orig_get_int
+pump(app, 0.2)
+shot22 = win.preview.grab()
+shot22.save(str(OUT / "v22_features_preview.png"))
+report["features_2_2"] = {
+    "color_look": dict(win.cur.adjust),
+    "watermark_position": win.watermark_position,
+    "watermark_opacity": win.watermark_opacity,
+    "export_dpi": dpi,
+}
+if not (win.cur.adjust["saturation"] == 22
+        and win.watermark_position == "center"
+        and win.watermark_opacity == 100 and dpi == 150):
+    raise RuntimeError(f"Новинки 2.2 не сработали: {report['features_2_2']}")
 
 # 11. Иконка окна и приветственная инструкция первого запуска.
 welcome = m.WelcomeDialog(win)

@@ -82,6 +82,8 @@ class ReleaseFeatureTests(unittest.TestCase):
         self.assertEqual(len(zresult["files"]), 2)
         with __import__("zipfile").ZipFile(archive_path) as archive:
             self.assertIn("manifest.json", archive.namelist())
+            self.assertEqual(
+                json.loads(archive.read("manifest.json"))["dpi"], 300)
             self.assertEqual(len([n for n in archive.namelist()
                                   if n.endswith(".jpg")]), 2)
 
@@ -103,6 +105,38 @@ class ReleaseFeatureTests(unittest.TestCase):
                                 "saturation": -500, "warmth": 42}),
             {"brightness": 100, "contrast": 0,
              "saturation": -100, "warmth": 42})
+
+    def test_dpi_watermark_tuning_and_color_looks(self):
+        small = m.render_card_image(self.job(ppmm=150 / 25.4), self.font_path)
+        normal = m.render_card_image(self.job(ppmm=300 / 25.4), self.font_path)
+        self.assertEqual(small.size, (520, 632))
+        self.assertEqual(normal.size, (1039, 1264))
+        exported = self.dir / "card150.jpg"
+        m.render_card_to_path(self.job(ppmm=150 / 25.4), self.font_path,
+                              exported, "jpg", 90)
+        with Image.open(exported) as image:
+            self.assertEqual(image.size, (520, 632))
+        mark = m.render_card_image(
+            self.job(watermark="Автор", watermark_position="br"), self.font_path)
+        centered = m.render_card_image(
+            self.job(watermark="Автор", watermark_position="center",
+                     watermark_opacity=100), self.font_path)
+        self.assertNotEqual(mark.tobytes(), centered.tobytes())
+        self.assertEqual(m.normalize_watermark_position("bad"), "br")
+        self.assertEqual(m.normalize_watermark_opacity(999), 100)
+        self.assertEqual(m.normalize_watermark_opacity("x"),
+                         m.WATERMARK_OPACITY_DEFAULT)
+        base = m.render_card_image(self.job(), self.font_path)
+        vibrant = m.render_card_image(
+            self.job(adjust=m.COLOR_LOOKS[1][1]), self.font_path)
+        self.assertNotEqual(base.tobytes(), vibrant.tobytes())
+        if m.ImageCms is not None and m._srgb_icc_bytes() is not None:
+            m._srgb_icc_bytes.cache_clear()
+            first = m._srgb_icc_bytes()
+            second = m._srgb_icc_bytes()
+            self.assertIs(first, second)
+            self.assertGreaterEqual(m._srgb_icc_bytes.cache_info().hits, 1)
+            self.assertIs(m._srgb_profile(), m._srgb_profile())
 
     def test_print_sheets_pdf_and_png(self):
         job = self.job()

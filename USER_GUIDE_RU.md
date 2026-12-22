@@ -1,7 +1,7 @@
-# Polaroid Tool 2.1.0 — полное руководство пользователя
+# Polaroid Tool 2.2.0 — полное руководство пользователя
 
 Дата: 22.12.2026  
-Версия программы: **2.1.0**  
+Версия программы: **2.2.0**  
 Платформа: **Windows 10/11 x64**
 
 ---
@@ -43,7 +43,7 @@
 
 ### 2.1. Установщик (рекомендуется)
 
-Файл: `PolaroidTool-Setup-2.1.0.exe`
+Файл: `PolaroidTool-Setup-2.2.0.exe`
 
 1. Запустите установщик двойным кликом.
 2. Выберите язык мастера: русский, английский или украинский.
@@ -70,10 +70,10 @@
 
 ### 2.2. Portable-версия (без установки)
 
-Файл: `PolaroidTool-Portable-2.1.0.zip`
+Файл: `PolaroidTool-Portable-2.2.0.zip`
 
 1. Извлеките **весь архив** в отдельную папку, например
-   `D:\PolaroidTool-2.1.0\`.
+   `D:\PolaroidTool-2.2.0\`.
 2. Не вынимайте `PolaroidTool.exe` из папки и не удаляйте `_internal\`:
    там лежат библиотеки, шрифты, примеры и переводы.
 3. Запустите `PolaroidTool.exe`.
@@ -85,7 +85,7 @@
 
 ### 2.3. Один самодостаточный exe
 
-Файл: `PolaroidTool-2.1.0-windows-x64.exe`
+Файл: `PolaroidTool-2.2.0-windows-x64.exe`
 
 Скопируйте его в любую **записываемую** папку и запустите. Python и
 библиотеки не нужны. При первом запуске рядом создаются `settings.json`,
@@ -98,7 +98,7 @@
 
 ### 2.4. Консольный exe
 
-Файл: `PolaroidToolCLI-2.1.0.exe` (в Portable-архиве — `PolaroidToolCLI.exe`).
+Файл: `PolaroidToolCLI-2.2.0.exe` (в Portable-архиве — `PolaroidToolCLI.exe`).
 
 Это отдельная консольная сборка для пакетной обработки. Запускайте её из
 PowerShell или командной строки; параметры — в разделе 10.
@@ -394,18 +394,33 @@ Polaroid Tool» или выполнить в PowerShell:
 
 ---
 
-### 5.11. Новое в версии 2.1
+### 5.11. Новое в версии 2.2
+
+- **Разрешение экспорта.** При экспорте текущей карточки в изображение,
+  пакетном экспорте и экспорте в ZIP появится выбор: 150 DPI (лёгкие
+  файлы), 300 DPI (стандарт) или 600 DPI (максимум для печати). Выбор
+  запоминается в настройках. В CLI: `--dpi 150|300|600`. В `manifest.json`
+  ZIP записывается выбранное разрешение.
+- **Гибкая подпись автора.** «Правка → Положение водяного знака…» —
+  семь вариантов: правый нижний, по центру внизу, левый нижний, правый
+  верхний, по центру вверху, левый верхний, по центру. «Правка →
+  Прозрачность водяного знака…» — от 25 до 100 %. Настройки сохраняются
+  в проекте; в CLI: `--watermark-position` и `--watermark-opacity`.
+- **Цветовые сценарии.** «Правка → Цветовые сценарии»: «Яркие цвета»,
+  «Тёплый вечер», «Прохладный день», «Мягкий портрет», «Чёрно-белое»,
+  «Кино» и «Без изменений». Сценарий одним кликом выставляет ползунки
+  цветокоррекции текущего фото; затем их можно донастроить вручную,
+  отменить через `Ctrl+Z` или применить ко всем фото из диалога.
+- **Оптимизация.** sRGB-профиль и его ICC-байты создаются один раз за
+  запуск и переиспользуются при сохранении серии карточек — меньше
+  накладных расходов при пакетном экспорте JPG/PNG/WebP.
+
+Из версии 2.1 остаются:
 
 - **Цветокоррекция.** «Правка → Цветокоррекция…» (`Ctrl+Shift+B`):
-  ползунки «Яркость», «Контраст», «Насыщенность», «Тепло» от −100 до +100.
-  Изменения сразу видны в предпросмотре. «Сбросить» возвращает нейтральные
-  значения, «Ко всем фото» копирует настройки на все снимки, «Готово»
-  сохраняет. Настройки каждого фото записываются в проект и учитываются
-  во всех экспортах и печати. Отмена — обычная `Ctrl+Z`.
+  яркость, контраст, насыщенность и тепло. Есть «Сбросить» и «Ко всем фото».
 - **Подпись автора (водяной знак).** «Правка → Подпись автора (водяной
-  знак)…»: небольшой полупрозрачный текст в правом нижнем углу каждой
-  карточки. Он виден в предпросмотре, попадает в PDF, изображения и печать.
-  Оставьте поле пустым, чтобы убрать водяной знак. В CLI: `--watermark`.
+  знак)…»: текст на каждой карточке. В CLI: `--watermark`.
 - **Порядок фото.** «Правка → Переместить фото выше/ниже»
   (`Alt+Up` / `Alt+Down`). Перемещение меняет порядок в PDF, печатных
   листах и влияет на `{index}` в шаблонах. Подменю «Сортировать фотографии»:
@@ -414,6 +429,10 @@ Polaroid Tool» или выполнить в PowerShell:
 - **Качество JPG/WebP.** При пакетном экспорте и экспорте в ZIP для JPG и
   WebP спрашивается качество 60–100. Чем меньше число, тем легче файл;
   100 — максимальное качество.
+- **Тестовые сборки Linux и macOS.** Это эксперимент: workflow
+  `cross-platform-test.yml` в GitHub Actions создаёт архивы во вкладке
+  Artifacts. Установщика, системных ярлыков и автоматического скрытия
+  водяного знака там пока нет; основная платформа — Windows.
 
 ## 6. Экспорт и печать
 
@@ -605,7 +624,7 @@ Polaroid Tool» или выполнить в PowerShell:
 
 ```powershell
 # из папки релиза
-.\PolaroidToolCLI-2.1.0.exe --help
+.\PolaroidToolCLI-2.2.0.exe --help
 # portable
 .\PolaroidToolCLI.exe --help
 # исходники
@@ -627,6 +646,9 @@ GUI exe (`PolaroidTool.exe`) — оконный; для консоли испо�
 | `--font` | имя системного шрифта или путь к `.ttf/.otf/.ttc` |
 | `--caption` | шаблон подписи |
 | `--watermark` | подпись автора (водяной знак) на каждой карточке |
+| `--watermark-position` | положение: `br`, `bc`, `bl`, `tr`, `tc`, `tl` или `center` |
+| `--watermark-opacity` | прозрачность водяного знака, 25–100 % |
+| `--dpi` | разрешение карточек: 150, 300 или 600 DPI (по умолчанию 300) |
 | `--name-template` | шаблон имён изображений; по умолчанию `{index:02d}_{stem}` |
 | `--quality` | качество JPG/WebP, 1–100; по умолчанию 100 |
 | `--no-recursive` | папки обходить **только на верхнем уровне**; без флага обход рекурсивный |
@@ -646,7 +668,7 @@ stderr. Код 0 — успех; при ошибках проверяйте `fai
 ### Пример: всё сразу
 
 ```powershell
-.\PolaroidToolCLI-2.1.0.exe `
+.\PolaroidToolCLI-2.2.0.exe `
   --input "D:\Фото\отпуск" "D:\Фото\ещё-одно.jpg" `
   --output "D:\Результат" `
   --formats pdf,jpg,png,zip `
@@ -662,10 +684,10 @@ stderr. Код 0 — успех; при ошибках проверяйте `fai
 ### Полезные команды
 
 ```powershell
-.\PolaroidToolCLI-2.1.0.exe --list-styles
-.\PolaroidToolCLI-2.1.0.exe --list-presets
-.\PolaroidToolCLI-2.1.0.exe --diagnose
-.\PolaroidToolCLI-2.1.0.exe --version
+.\PolaroidToolCLI-2.2.0.exe --list-styles
+.\PolaroidToolCLI-2.2.0.exe --list-presets
+.\PolaroidToolCLI-2.2.0.exe --diagnose
+.\PolaroidToolCLI-2.2.0.exe --version
 ```
 
 Что создаётся в `--output`:
@@ -684,7 +706,7 @@ stderr. Код 0 — успех; при ошибках проверяйте `fai
 HEIC/HEIF. TIFF/BMP не поддерживаются. Если файл уже был добавлен, он
 пропускается как дубликат.
 
-**HEIC не открывается.** В официальных сборках 2.1.0 pillow-heif уже
+**HEIC не открывается.** В официальных сборках 2.2.0 pillow-heif уже
 включён. При запуске из исходников установите зависимости:
 `python -m pip install -r requirements.txt`.
 
@@ -729,20 +751,20 @@ exe (настройки, логи, кэш). Используйте устано�
 1. Создайте новый пустой репозиторий, например `PolaroidTool`.
 2. В нём нажмите **Add file → Upload files** и загрузите содержимое
    папки исходников `PolaroidTool` (из GitHub-релиза удобно
-   взять `PolaroidTool-2.1.0-source.zip` и распаковать его).
+   взять `PolaroidTool-2.2.0-source.zip` и распаковать его).
    Не загружайте `polaroid_tool.log`, `polaroid_fault.log`, `__pycache__`,
    личные фото и build/dist — они в `.gitignore`.
 3. Сделайте Commit.
 4. Откройте **Releases → Draft a new release**.
-5. Tag: `v2.1.0`, title: `Polaroid Tool 2.1.0`.
+5. Tag: `v2.2.0`, title: `Polaroid Tool 2.2.0`.
 6. Вставьте описание из `GITHUB_RELEASE_BODY_RU.md`.
 7. В блок **Attach binaries** перетащите файлы из папки
-   `PolaroidTool-2.1.0-Release`:
-   - `PolaroidTool-Setup-2.1.0.exe`;
-   - `PolaroidTool-Portable-2.1.0.zip`;
-   - `PolaroidTool-2.1.0-windows-x64.exe`;
-   - `PolaroidToolCLI-2.1.0.exe`;
-   - `PolaroidTool-2.1.0-source.zip`;
+   `PolaroidTool-2.2.0-Release`:
+   - `PolaroidTool-Setup-2.2.0.exe`;
+   - `PolaroidTool-Portable-2.2.0.zip`;
+   - `PolaroidTool-2.2.0-windows-x64.exe`;
+   - `PolaroidToolCLI-2.2.0.exe`;
+   - `PolaroidTool-2.2.0-source.zip`;
    - `SHA256SUMS.txt`.
 8. Нажмите **Publish release**.
 
@@ -752,19 +774,19 @@ exe (настройки, логи, кэш). Используйте устано�
 cd "C:\Users\Andrei\Documents\deepseek-harness\default-workspace\PolaroidTool"
 git init
 git add .
-git commit -m "Polaroid Tool 2.1.0"
+git commit -m "Polaroid Tool 2.2.0"
 git branch -M main
 git remote add origin https://github.com/ВАШ-ЛОГИН/PolaroidTool.git
 git push -u origin main
 
-gh release create v2.1.0 `
-  "C:\Users\Andrei\Desktop\PolaroidTool-2.1.0-Release\PolaroidTool-Setup-2.1.0.exe" `
-  "C:\Users\Andrei\Desktop\PolaroidTool-2.1.0-Release\PolaroidTool-Portable-2.1.0.zip" `
-  "C:\Users\Andrei\Desktop\PolaroidTool-2.1.0-Release\PolaroidTool-2.1.0-windows-x64.exe" `
-  "C:\Users\Andrei\Desktop\PolaroidTool-2.1.0-Release\PolaroidToolCLI-2.1.0.exe" `
-  "C:\Users\Andrei\Desktop\PolaroidTool-2.1.0-Release\PolaroidTool-2.1.0-source.zip" `
-  "C:\Users\Andrei\Desktop\PolaroidTool-2.1.0-Release\SHA256SUMS.txt" `
-  --title "Polaroid Tool 2.1.0" --notes-file "GITHUB_RELEASE_BODY_RU.md"
+gh release create v2.2.0 `
+  "C:\Users\Andrei\Desktop\PolaroidTool-2.2.0-Release\PolaroidTool-Setup-2.2.0.exe" `
+  "C:\Users\Andrei\Desktop\PolaroidTool-2.2.0-Release\PolaroidTool-Portable-2.2.0.zip" `
+  "C:\Users\Andrei\Desktop\PolaroidTool-2.2.0-Release\PolaroidTool-2.2.0-windows-x64.exe" `
+  "C:\Users\Andrei\Desktop\PolaroidTool-2.2.0-Release\PolaroidToolCLI-2.2.0.exe" `
+  "C:\Users\Andrei\Desktop\PolaroidTool-2.2.0-Release\PolaroidTool-2.2.0-source.zip" `
+  "C:\Users\Andrei\Desktop\PolaroidTool-2.2.0-Release\SHA256SUMS.txt" `
+  --title "Polaroid Tool 2.2.0" --notes-file "GITHUB_RELEASE_BODY_RU.md"
 ```
 
 Без установленного GitHub CLI файлы можно прикрепить через сайт, как в
@@ -783,15 +805,15 @@ gh release create v2.1.0 `
 В PowerShell:
 
 ```powershell
-cd "C:\Users\Andrei\Desktop\PolaroidTool-2.1.0-Release"
-Get-FileHash .\PolaroidTool-Setup-2.1.0.exe -Algorithm SHA256
+cd "C:\Users\Andrei\Desktop\PolaroidTool-2.2.0-Release"
+Get-FileHash .\PolaroidTool-Setup-2.2.0.exe -Algorithm SHA256
 Get-Content .\SHA256SUMS.txt
 ```
 
 Хэш должен совпасть со строкой для соответствующего файла. Контрольные
 суммы относятся именно к этой сборке; после пересборки они изменятся.
 Подробный отчёт о проверке — в `verification/BUILD_VERIFICATION.md`
-(внутри `PolaroidTool-2.1.0-source.zip` и в папке исходников).
+(внутри `PolaroidTool-2.2.0-source.zip` и в папке исходников).
 
 ---
 
@@ -802,7 +824,7 @@ Get-Content .\SHA256SUMS.txt
 
 При сообщении об ошибке приложите:
 
-- версию (2.1.0) и вариант запуска — установленный, Portable или exe;
+- версию (2.2.0) и вариант запуска — установленный, Portable или exe;
 - последовательность действий;
 - `polaroid_tool.log` и `polaroid_fault.log`;
 - пример настроек/шаблона, если проблема в экспорте;

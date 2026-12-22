@@ -29,18 +29,25 @@
   "fx_params": {
     "polaroid600": {
       "strength": 100,
-      "brightness": 4,
-      "contrast": -8,
-      "saturation": -10,
-      "warmth": 12,
-      "tint": 3,
-      "fade": 24,
-      "softness": 14,
-      "grain": 22,
-      "vignette": 30
+      "brightness": 0,
+      "contrast": 0,
+      "saturation": 0,
+      "warmth": 0,
+      "tint": 0,
+      "fade": 0,
+      "softness": 0,
+      "grain": 0,
+      "vignette": 0
     }
   },
   "fx_fav": [
     "polaroid600"
-  ]
+  ],
+  "font": "Segoe UI",
+  "window_geometry": "",
+  "language": "ru",
+  "recent_projects": [],
+  "print_presets": {},
+  "onboarding_seen": false,
+  "export_dpi": 300
 }

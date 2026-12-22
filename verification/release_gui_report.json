@@ -96,6 +96,17 @@
     "adjust_dialog_applied": true,
     "watermark_dialog_applied": true
   },
+  "features_2_2": {
+    "color_look": {
+      "brightness": 5,
+      "contrast": 12,
+      "saturation": 22,
+      "warmth": 4
+    },
+    "watermark_position": "center",
+    "watermark_opacity": 100,
+    "export_dpi": 150
+  },
   "welcome_dialog": {
     "title": "Добро пожаловать в Polaroid Tool",
     "icon_ok": true,

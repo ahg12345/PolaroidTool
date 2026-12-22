@@ -120,8 +120,8 @@
   },
   "direct_export": {
     "ok": true,
-    "seconds": 1.78,
-    "size_mb": 5.519,
+    "seconds": 1.5,
+    "size_mb": 4.589,
     "pages": 4,
     "failed": [],
     "progress": [
@@ -142,15 +142,15 @@
         4
       ]
     ],
-    "file_bytes": 5787360
+    "file_bytes": 4811672
   },
   "ui_export": {
     "ok": true,
-    "file_bytes": 5787360,
+    "file_bytes": 4811672,
     "messages": [
       [
         "info",
-        "PDF сохранён:\nC:\\Users\\Andrei\\Documents\\deepseek-harness\\default-workspace\\polaroid-review\\fixed_artifacts\\ui_export_fixed.pdf\n\nСтраниц: 4\nРазмер: 5.5 МБ"
+        "PDF сохранён:\nC:\\Users\\Andrei\\Documents\\deepseek-harness\\default-workspace\\polaroid-review\\fixed_artifacts\\ui_export_fixed.pdf\n\nСтраниц: 4\nРазмер: 4.6 МБ"
       ]
     ]
   },

@@ -126,7 +126,7 @@ STYLE_PRESETS_FILE = SCRIPT_DIR / "style_presets.json"
 PROJECT_FILTER = "Проект Polaroid Tool (*.ptproj)"
 PACK_FILTER = "Проект Polaroid Tool одним файлом (*.ptpack)"
 PRESET_FILTER = "Пресеты оформления (*.ptpreset)"
-APP_VERSION = "2.1.0"
+APP_VERSION = "2.2.0"
 SAMPLES_DIR = RESOURCE_DIR / "samples"
 SAMPLES_URL = "https://picsum.photos/seed/{seed}/1200/1200"
 SAMPLE_COUNT = 12
@@ -245,6 +245,31 @@ except Exception:
 
 EXPORT_DPI = 300
 PX_PER_MM_EXPORT = EXPORT_DPI / 25.4
+EXPORT_DPI_CHOICES = (150, 300, 600)
+
+
+def ask_export_dpi(parent, title):
+    """Спрашивает разрешение карточки для экспорта в изображения."""
+    labels = [tr("150 dpi — лёгкие файлы"),
+              tr("300 dpi — стандарт"),
+              tr("600 dpi — максимум для печати")]
+    try:
+        current = EXPORT_DPI_CHOICES.index(int(SETTINGS.get("export_dpi", 300)))
+    except (ValueError, TypeError):
+        current = 1
+    choice, ok = dlg_get_item(parent, title, "Разрешение карточки (DPI):",
+                              labels, current, False)
+    if not ok:
+        return None
+    try:
+        dpi = int(choice.split()[0])
+    except (ValueError, IndexError):
+        dpi = 300
+    if dpi not in EXPORT_DPI_CHOICES:
+        dpi = 300
+    SETTINGS["export_dpi"] = dpi
+    save_settings()
+    return dpi
 
 # (название, ширина, высота, слева, справа, сверху, снизу, фото ширина, фото высота) — мм
 STYLES_RAW = """
@@ -346,7 +371,7 @@ SETTINGS = {"theme": "system", "unit": "mm", "bleed_mm": 2.0, "hints": True,
             "fx_params": {}, "fx_fav": [], "font": "",
             "window_geometry": "", "language": "ru",
             "recent_projects": [], "print_presets": {},
-            "onboarding_seen": False}
+            "onboarding_seen": False, "export_dpi": 300}
 
 
 def set_unit(code):
@@ -420,6 +445,8 @@ def load_settings():
         SETTINGS["print_presets"] = {}
     if not isinstance(SETTINGS.get("onboarding_seen"), bool):
         SETTINGS["onboarding_seen"] = False
+    if SETTINGS.get("export_dpi") not in (150, 300, 600):
+        SETTINGS["export_dpi"] = 300
     set_unit(SETTINGS["unit"])
     if not isinstance(SETTINGS["print"], dict):
         SETTINGS["print"] = {}
@@ -1405,14 +1432,34 @@ def render_card_image(job, font_path):
             font_px -= 1
         mark_font = get_font(font_path, font_px)
         bbox = mark_font.getbbox(mark)
-        text_w, text_h = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        stroke = max(1, round(font_px * 0.04))
+        text_w = bbox[2] - bbox[0] + 2 * stroke
+        text_h = bbox[3] - bbox[1] + 2 * stroke
         margin = max(2, round(style.w * k * 0.035))
         offset = round(bleed * k)
-        x = offset + round(style.w * k) - margin - text_w - bbox[0]
-        y = offset + round(style.h * k) - margin - text_h - bbox[1]
+        area_w, area_h = round(style.w * k), round(style.h * k)
+        pos = normalize_watermark_position(job.get("watermark_position"))
+        if pos == "center":
+            x = offset + (area_w - text_w) // 2
+            y = offset + (area_h - text_h) // 2
+        else:
+            vertical, horizontal = pos[0], pos[1]
+            if horizontal == "l":
+                x = offset + margin
+            elif horizontal == "c":
+                x = offset + (area_w - text_w) // 2
+            else:
+                x = offset + area_w - margin - text_w
+            if vertical == "t":
+                y = offset + margin
+            else:
+                y = offset + area_h - margin - text_h
+        alpha = watermark_alpha(job.get("watermark_opacity"))
         overlay = Image.new("RGBA", card.size, (0, 0, 0, 0))
         ImageDraw.Draw(overlay).text(
-            (x, y), mark, font=mark_font, fill=(45, 45, 45, 135))
+            (x + stroke - bbox[0], y + stroke - bbox[1]), mark,
+            font=mark_font, fill=(45, 45, 45, alpha), stroke_width=stroke,
+            stroke_fill=(255, 255, 255, int(alpha * 0.8)))
         card = Image.alpha_composite(card.convert("RGBA"), overlay).convert("RGB")
 
     return card
@@ -1561,11 +1608,23 @@ def normalize_export_format(fmt):
     return fmt
 
 
+@lru_cache(maxsize=1)
+def _srgb_profile():
+    """Один общий sRGB-профиль вместо создания при каждом экспорте."""
+    if ImageCms is None:
+        return None
+    try:
+        return ImageCms.createProfile("sRGB")
+    except Exception:
+        return None
+
+
+@lru_cache(maxsize=1)
 def _srgb_icc_bytes():
     if ImageCms is None:
         return None
     try:
-        return ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+        return ImageCms.ImageCmsProfile(_srgb_profile()).tobytes()
     except Exception:
         return None
 
@@ -1576,7 +1635,7 @@ def save_image_atomic(image, path, fmt="jpg", quality=100):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     pil_fmt, _ = EXPORT_FORMATS[fmt]
-    rgb = image.convert("RGB")
+    rgb = image if image.mode == "RGB" else image.convert("RGB")
     fd, temp_name = tempfile.mkstemp(prefix=f".{path.stem}.",
                                      suffix=".tmp", dir=str(path.parent))
     os.close(fd)
@@ -1744,7 +1803,9 @@ def export_images_zip(jobs, font_path, zip_path, fmt="jpg",
             archive.writestr(
                 "manifest.json", json.dumps({
                     "app": "Polaroid Tool", "version": APP_VERSION,
-                    "format": fmt, "files": [f.name for f in files],
+                    "format": fmt, "dpi": int(round(
+                        jobs[0].get("ppmm", PX_PER_MM_EXPORT) * 25.4)),
+                    "files": [f.name for f in files],
                 }, ensure_ascii=False, indent=2))
         os.replace(temp_zip, zip_path)
         return {"zip": str(zip_path), "files": result["written"],
@@ -1991,7 +2052,7 @@ def apply_adjustments(image, values):
     adjust = normalize_adjust(values)
     if adjust_is_default(adjust):
         return image
-    out = image.convert("RGB")
+    out = image if image.mode == "RGB" else image.convert("RGB")
     if adjust["brightness"]:
         out = ImageEnhance.Brightness(out).enhance(
             max(0.0, 1 + adjust["brightness"] / 100))
@@ -2010,6 +2071,47 @@ def apply_adjustments(image, values):
         b = b.point([min(255, round(i * blue_gain)) for i in range(256)])
         out = Image.merge("RGB", (r, g, b))
     return out
+
+
+# Готовые цветовые сценарии для одного клика в меню «Правка».
+COLOR_LOOKS = (
+    ("Без изменений", {"brightness": 0, "contrast": 0,
+                        "saturation": 0, "warmth": 0}),
+    ("Яркие цвета", {"brightness": 5, "contrast": 12,
+                      "saturation": 22, "warmth": 4}),
+    ("Тёплый вечер", {"brightness": 4, "contrast": 4,
+                       "saturation": 8, "warmth": 30}),
+    ("Прохладный день", {"brightness": 3, "contrast": 6,
+                         "saturation": 4, "warmth": -26}),
+    ("Мягкий портрет", {"brightness": 8, "contrast": -12,
+                         "saturation": -6, "warmth": 8}),
+    ("Чёрно-белое", {"brightness": 4, "contrast": 16,
+                      "saturation": -100, "warmth": 0}),
+    ("Кино", {"brightness": -4, "contrast": 22,
+               "saturation": -12, "warmth": 12}),
+)
+
+WATERMARK_POSITIONS = (("br", "Справа внизу"), ("bc", "По центру внизу"),
+                       ("bl", "Слева внизу"), ("tr", "Справа вверху"),
+                       ("tc", "По центру вверху"), ("tl", "Слева вверху"),
+                       ("center", "По центру"))
+WATERMARK_POSITION_CODES = tuple(code for code, _ in WATERMARK_POSITIONS)
+WATERMARK_OPACITY_DEFAULT = 53
+
+
+def normalize_watermark_position(code):
+    return code if code in WATERMARK_POSITION_CODES else "br"
+
+
+def normalize_watermark_opacity(value):
+    try:
+        return max(25, min(100, int(value)))
+    except (TypeError, ValueError):
+        return WATERMARK_OPACITY_DEFAULT
+
+
+def watermark_alpha(opacity):
+    return round(255 * normalize_watermark_opacity(opacity) / 100)
 
 
 def _fx(name, tone=(1.0, 1.0, 1.0), **params):
@@ -2271,7 +2373,7 @@ def photo_to_srgb(image):
     try:
         source = ImageCms.ImageCmsProfile(io.BytesIO(icc))
         return ImageCms.profileToProfile(
-            image.convert("RGB"), source, ImageCms.createProfile("sRGB"),
+            image.convert("RGB"), source, _srgb_profile(),
             renderingIntent=1, outputMode="RGB")
     except Exception:
         logger.exception("Не удалось перевести фото в sRGB")
@@ -2286,7 +2388,7 @@ def color_manage(image, device_path, proof_path, intent, bpc):
     if ImageCms is None:
         raise RuntimeError("В Pillow нет модуля ImageCms (littlecms).")
 
-    srgb = ImageCms.createProfile("sRGB")
+    srgb = _srgb_profile()
     flags = 0x2000 if bpc else 0                  # компенсация чёрной точки
     image = image.convert("RGB")
 
@@ -4656,6 +4758,7 @@ class Preview(QWidget):
             springs.changed.connect(self.update)
 
         self._caption_cache = {}
+        self._watermark_cache = {}
         self._photo_rect = QRectF()
         self._caption_rect = QRectF()
         self._card_rect = QRectF()
@@ -4670,6 +4773,8 @@ class Preview(QWidget):
         self._rot_pressed = False
         self.hints_enabled = True
         self.watermark_text = ""
+        self.watermark_position = "br"
+        self.watermark_opacity = WATERMARK_OPACITY_DEFAULT
         self.fx_item = None
         self.fx_image = None
         self.fx_params = None
@@ -4754,6 +4859,36 @@ class Preview(QWidget):
             self._caption_cache[key] = (
                 pil_rgba_to_qimage(image) if image is not None else None)
         return self._caption_cache[key]
+
+    def _watermark_image(self):
+        """Водяной знак тем же шрифтом и цветом, что и при экспорте."""
+        mark = self.watermark_text.strip()
+        if not mark or not self.font_path or self.style is None:
+            return None
+        st = self.style
+        alpha = watermark_alpha(self.watermark_opacity)
+        key = (mark, self.font_path, st.w, alpha)
+        if key not in self._watermark_cache:
+            if len(self._watermark_cache) > 40:
+                self._watermark_cache.clear()
+            font_px = max(8, round(st.w * CAPTION_REF_K * 0.035))
+            max_width = st.w * CAPTION_REF_K * 0.75
+            while (font_px > 6
+                   and get_font(self.font_path, font_px).getlength(mark)
+                   > max_width):
+                font_px -= 1
+            font = get_font(self.font_path, font_px)
+            bbox = font.getbbox(mark)
+            stroke = max(1, round(font_px * 0.04))
+            width = max(1, bbox[2] - bbox[0] + 2 * stroke)
+            height = max(1, bbox[3] - bbox[1] + 2 * stroke)
+            image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+            ImageDraw.Draw(image).text(
+                (stroke - bbox[0], stroke - bbox[1]), mark, font=font,
+                fill=(45, 45, 45, alpha), stroke_width=stroke,
+                stroke_fill=(255, 255, 255, int(alpha * 0.8)))
+            self._watermark_cache[key] = pil_rgba_to_qimage(image)
+        return self._watermark_cache[key]
 
     # ---------- рисование ----------
 
@@ -4884,21 +5019,39 @@ class Preview(QWidget):
 
         mark = self.watermark_text.strip()
         if mark and self.font_path:
-            mark_font = QFont(self.font())
-            mark_font.setPixelSize(max(8, round(self.style.w * k * 0.035)))
-            p.setFont(mark_font)
-            p.setPen(QColor(45, 45, 45, int(135 * fade)))
-            mark_margin = max(4.0, self.style.w * k * 0.035)
-            mark_offset = bleed * k
-            mark_rect = QRectF(card.x() + mark_offset,
-                               card.y() + mark_offset,
-                               self.style.w * k,
-                               self.style.h * k).adjusted(
-                                   mark_margin, mark_margin,
-                                   -mark_margin, -mark_margin)
-            p.drawText(mark_rect,
-                       Qt.AlignmentFlag.AlignRight
-                       | Qt.AlignmentFlag.AlignBottom, mark)
+            mark_image = self._watermark_image()
+            if mark_image is not None:
+                mark_margin = max(4.0, self.style.w * k * 0.035)
+                mark_offset = bleed * k
+                area_x = card.x() + mark_offset
+                area_y = card.y() + mark_offset
+                area_w, area_h = self.style.w * k, self.style.h * k
+                mark_w = mark_image.width() * area_w / (
+                    self.style.w * CAPTION_REF_K)
+                mark_h = mark_image.height() * area_w / (
+                    self.style.w * CAPTION_REF_K)
+                pos = normalize_watermark_position(self.watermark_position)
+                if pos == "center":
+                    mark_x = area_x + (area_w - mark_w) / 2
+                    mark_y = area_y + (area_h - mark_h) / 2
+                else:
+                    vertical, horizontal = pos[0], pos[1]
+                    if horizontal == "l":
+                        mark_x = area_x + mark_margin
+                    elif horizontal == "c":
+                        mark_x = area_x + (area_w - mark_w) / 2
+                    else:
+                        mark_x = area_x + area_w - mark_margin - mark_w
+                    if vertical == "t":
+                        mark_y = area_y + mark_margin
+                    else:
+                        mark_y = area_y + area_h - mark_margin - mark_h
+                if fade > 0.001:
+                    p.save()
+                    p.setOpacity(fade)
+                    p.drawImage(QRectF(mark_x, mark_y, mark_w, mark_h),
+                                mark_image)
+                    p.restore()
 
         hint = self.fx.get("hint")
         if hint > 0.01 and dim < 0.5 and self.hints_enabled:
@@ -6632,6 +6785,8 @@ class MainWindow(QMainWindow):
         self._favorites_only = False
         self._add_menu = None
         self.watermark_text = ""
+        self.watermark_position = "br"
+        self.watermark_opacity = WATERMARK_OPACITY_DEFAULT
 
         self.build()
         self.connect_signals()
@@ -6704,6 +6859,8 @@ class MainWindow(QMainWindow):
             "effect": self.effect_id,
             "fx_params": fx_params,
             "watermark": self.watermark_text,
+            "watermark_position": self.watermark_position,
+            "watermark_opacity": self.watermark_opacity,
         }
 
     def _remember_undo(self, key=None):
@@ -6750,6 +6907,12 @@ class MainWindow(QMainWindow):
                 in snapshot.get("fx_params", {}).items()}
             self.watermark_text = str(snapshot.get("watermark", ""))
             self.preview.watermark_text = self.watermark_text
+            self.watermark_position = normalize_watermark_position(
+                snapshot.get("watermark_position"))
+            self.watermark_opacity = normalize_watermark_opacity(
+                snapshot.get("watermark_opacity"))
+            self.preview.watermark_position = self.watermark_position
+            self.preview.watermark_opacity = self.watermark_opacity
             for path, state in snapshot["items"].items():
                 item = self.items.get(path)
                 if item is None or item.src is None:
@@ -7819,8 +7982,18 @@ class MainWindow(QMainWindow):
                         lambda: self._select_effect_with_undo(None))
         self.add_action(edit_menu, "Цветокоррекция…",
                         self.open_adjust_dialog, "Ctrl+Shift+B")
+        looks_menu = add_menu_tr(edit_menu, "Цветовые сценарии")
+        for look_label, look_values in COLOR_LOOKS:
+            self.add_action(
+                looks_menu, look_label,
+                lambda label=look_label, values=look_values:
+                self.apply_color_look(label, values))
         self.add_action(edit_menu, "Подпись автора (водяной знак)…",
                         self.set_watermark_dialog)
+        self.add_action(edit_menu, "Положение водяного знака…",
+                        self.set_watermark_position_dialog)
+        self.add_action(edit_menu, "Прозрачность водяного знака…",
+                        self.set_watermark_opacity_dialog)
         self.add_action(edit_menu, "Подписи по шаблону…",
                         self.apply_caption_template_dialog)
         edit_menu.addSeparator()
@@ -8283,6 +8456,8 @@ class MainWindow(QMainWindow):
                 "effect": effect,
                 "font": self.font_combo.currentText(), "current": current,
                 "watermark": self.watermark_text,
+                "watermark_position": self.watermark_position,
+                "watermark_opacity": self.watermark_opacity,
                 "items": items}
 
     def save_project(self, save_as=False):
@@ -8341,6 +8516,12 @@ class MainWindow(QMainWindow):
         self.restore_style(data.get("style") or {})
         self.watermark_text = str(data.get("watermark") or "")[:80]
         self.preview.watermark_text = self.watermark_text
+        self.watermark_position = normalize_watermark_position(
+            data.get("watermark_position"))
+        self.watermark_opacity = normalize_watermark_opacity(
+            data.get("watermark_opacity", WATERMARK_OPACITY_DEFAULT))
+        self.preview.watermark_position = self.watermark_position
+        self.preview.watermark_opacity = self.watermark_opacity
         mode = data.get("orient_mode")
         self.orient_mode = mode if mode in ("portrait", "landscape") else None
 
@@ -8568,6 +8749,16 @@ class MainWindow(QMainWindow):
         self._schedule_autosave()
         self.set_status("Фотографии отсортированы")
 
+    def apply_color_look(self, label, values):
+        item = self.cur
+        if item is None or item.src is None or self.loading or self.exporting:
+            return
+        self._remember_undo()
+        item.adjust = normalize_adjust(values)
+        self.refresh_effect()
+        self._schedule_autosave()
+        self.set_status(tr("Цветовой сценарий: ") + tr(label))
+
     def open_adjust_dialog(self):
         """Живая цветокоррекция текущего фото с отменой и применением ко всем."""
         item = self.cur
@@ -8675,7 +8866,7 @@ class MainWindow(QMainWindow):
             return
         text, ok = dlg_get_text(
             self, "Подпись автора (водяной знак)",
-            "Небольшой текст в правом нижнем углу каждой карточки.\n"
+            "Небольшой текст в углу или по центру каждой карточки.\n"
             "Оставьте поле пустым, чтобы убрать водяной знак:",
             text=self.watermark_text)
         if not ok:
@@ -8690,6 +8881,52 @@ class MainWindow(QMainWindow):
         self._schedule_autosave()
         self.set_status("Водяной знак: " + new_text if new_text
                         else "Водяной знак убран")
+
+    def set_watermark_position_dialog(self):
+        if not self.order:
+            return
+        labels = [tr(label) for _, label in WATERMARK_POSITIONS]
+        try:
+            current = WATERMARK_POSITION_CODES.index(
+                normalize_watermark_position(self.watermark_position))
+        except ValueError:
+            current = 0
+        choice, ok = dlg_get_item(
+            self, "Положение водяного знака",
+            "Где размещать подпись автора:", labels, current, False)
+        if not ok:
+            return
+        try:
+            pos = WATERMARK_POSITIONS[labels.index(choice)][0]
+        except ValueError:
+            return
+        if pos == self.watermark_position:
+            return
+        self._remember_undo()
+        self.watermark_position = pos
+        self.preview.watermark_position = pos
+        self.preview.update()
+        self._schedule_autosave()
+        self.set_status("Положение водяного знака изменено")
+
+    def set_watermark_opacity_dialog(self):
+        if not self.order:
+            return
+        value, ok = dlg_get_int(
+            self, "Прозрачность водяного знака",
+            "Насколько заметна подпись (25–100 %):",
+            normalize_watermark_opacity(self.watermark_opacity), 25, 100, 5)
+        if not ok:
+            return
+        value = normalize_watermark_opacity(value)
+        if value == self.watermark_opacity:
+            return
+        self._remember_undo()
+        self.watermark_opacity = value
+        self.preview.watermark_opacity = value
+        self.preview.update()
+        self._schedule_autosave()
+        self.set_status(f"Прозрачность водяного знака: {value}%")
 
     def reset_crop(self):
         item = self.cur
@@ -9055,7 +9292,11 @@ class MainWindow(QMainWindow):
         self.order.clear()
         self.cur = None
         self.watermark_text = ""
+        self.watermark_position = "br"
+        self.watermark_opacity = WATERMARK_OPACITY_DEFAULT
         self.preview.watermark_text = ""
+        self.preview.watermark_position = "br"
+        self.preview.watermark_opacity = WATERMARK_OPACITY_DEFAULT
         self.list.clear()
         self.preview.item = None
         self.preview.update()
@@ -9081,7 +9322,10 @@ class MainWindow(QMainWindow):
                  "settings": (it.h, it.v, it.zoom), "caption": it.caption,
                  "layout": tuple(it.layout), "rot": it.rot,
                  "effect": effect, "adjust": dict(it.adjust),
-                 "watermark": self.watermark_text, "to_srgb": True}
+                 "watermark": self.watermark_text,
+                 "watermark_position": self.watermark_position,
+                 "watermark_opacity": self.watermark_opacity,
+                 "to_srgb": True}
                 for it in ready]
 
     def open_print(self):
@@ -9218,6 +9462,10 @@ class MainWindow(QMainWindow):
             msg_information(self, "Экспорт",
                                     "Сначала выберите фотографию.")
             return
+        dpi = ask_export_dpi(self, "Экспорт карточки в изображение")
+        if dpi is None:
+            return
+        job["ppmm"] = dpi / 25.4
         target, _ = QFileDialog.getSaveFileName(
             self, "Экспорт карточки в изображение",
             f"{job['path'].stem}.jpg",
@@ -9578,6 +9826,9 @@ class MainWindow(QMainWindow):
                 100, 60, 100, 1)
             if not ok:
                 return
+        dpi = ask_export_dpi(self, title)
+        if dpi is None:
+            return
         if zip_mode:
             target, _ = QFileDialog.getSaveFileName(
                 self, title, "polaroid_cards.zip", "ZIP (*.zip)")
@@ -9593,6 +9844,8 @@ class MainWindow(QMainWindow):
         jobs = self._begin_batch()
         if jobs is None:
             return
+        for job in jobs:
+            job["ppmm"] = dpi / 25.4
         self.cancel_button.show()
         self.update_interaction_state()
         self.set_status("Подготовка экспорта изображений...")
@@ -10006,7 +10259,15 @@ def cli_main(argv=None):
     parser.add_argument("--caption", default="",
                         help="Шаблон: {index} {total} {date} {exif_date} {stem}")
     parser.add_argument("--watermark", default="",
-                        help="Подпись автора в правом нижнем углу карточки")
+                        help="Подпись автора (водяной знак) на каждой карточке")
+    parser.add_argument("--watermark-position", default="br",
+                        choices=list(WATERMARK_POSITION_CODES),
+                        help="Положение: br, bc, bl, tr, tc, tl или center")
+    parser.add_argument("--watermark-opacity", type=int, default=53,
+                        help="Заметность водяного знака, 25–100 %%")
+    parser.add_argument("--dpi", type=int, default=300,
+                        choices=list(EXPORT_DPI_CHOICES),
+                        help="Разрешение карточек: 150, 300 или 600 DPI")
     parser.add_argument("--name-template", default="{index:02d}_{stem}")
     parser.add_argument("--quality", type=int, default=100)
     parser.add_argument("--no-recursive", action="store_true")
@@ -10090,7 +10351,10 @@ def cli_main(argv=None):
                 "path": path, "style": oriented, "settings": (0, 0, 100),
                 "caption": caption, "layout": list(default_layout(oriented)),
                 "rot": 0, "effect": effect,
-                "watermark": args.watermark.strip()[:80], "to_srgb": True,
+                "watermark": args.watermark.strip()[:80],
+                "watermark_position": args.watermark_position,
+                "watermark_opacity": args.watermark_opacity,
+                "ppmm": args.dpi / 25.4, "to_srgb": True,
             })
         except Exception as error:
             failed_build.append({"path": str(path), "error": str(error)})

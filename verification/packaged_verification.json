@@ -1,11 +1,11 @@
 {
   "onefile_welcome": {
-    "pid": 7008,
+    "pid": 20916,
     "poll": null,
     "windows": [
       {
-        "hwnd": 590590,
-        "pid": 7816,
+        "hwnd": 12650290,
+        "pid": 8700,
         "title": "Добро пожаловать в Polaroid Tool",
         "cls": "Qt6121QWindowIcon",
         "rect": [
@@ -16,8 +16,8 @@
         ]
       },
       {
-        "hwnd": 16254438,
-        "pid": 7816,
+        "hwnd": 13895460,
+        "pid": 8700,
         "title": "Polaroid Tool",
         "cls": "Qt6121QWindowIcon",
         "rect": [
@@ -33,16 +33,16 @@
     "log_exists": true,
     "settings_language": "ru",
     "onboarding_seen": false,
-    "log_tail": "2026-12-22 23:07:20,623 | MainThread | INFO | Шрифт интерфейса: Segoe UI Variable Text\n2026-12-22 23:07:20,694 | polaroid-vsync | INFO | FrameClock: DWM-поток запущен\n2026-12-22 23:07:20,695 | MainThread | INFO | Программа запущена\n2026-12-22 23:07:20,941 | fonts | INFO | Найдено шрифтов: 312\n"
+    "log_tail": "2026-12-22 23:50:18,434 | MainThread | INFO | Шрифт интерфейса: Segoe UI Variable Text\n2026-12-22 23:50:18,516 | polaroid-vsync | INFO | FrameClock: DWM-поток запущен\n2026-12-22 23:50:18,517 | MainThread | INFO | Программа запущена\n2026-12-22 23:50:18,802 | fonts | INFO | Найдено шрифтов: 312\n"
   },
   "cli_version": {
     "returncode": 0,
-    "stdout": "2.1.0\n",
+    "stdout": "2.2.0\n",
     "stderr": ""
   },
   "cli_export": {
     "returncode": 0,
-    "stdout": "{\n  \"app\": \"Polaroid Tool\",\n  \"version\": \"2.1.0\",\n  \"input_files\": 1,\n  \"jobs\": 1,\n  \"outputs\": [\n    {\n      \"format\": \"jpg\",\n      \"files\": 1\n    },\n    {\n      \"format\": \"pdf\",\n      \"path\": \"C:\\\\Users\\\\Andrei\\\\Documents\\\\deepseek-harness\\\\default-workspace\\\\polaroid-review\\\\package_test\\\\cli_output\\\\cards.pdf\",\n      \"pages\": 1\n    }\n  ],\n  \"failed\": [],\n  \"ok\": true\n}\n",
+    "stdout": "{\n  \"app\": \"Polaroid Tool\",\n  \"version\": \"2.2.0\",\n  \"input_files\": 1,\n  \"jobs\": 1,\n  \"outputs\": [\n    {\n      \"format\": \"jpg\",\n      \"files\": 1\n    },\n    {\n      \"format\": \"pdf\",\n      \"path\": \"C:\\\\Users\\\\Andrei\\\\Documents\\\\deepseek-harness\\\\default-workspace\\\\polaroid-review\\\\package_test\\\\cli_output\\\\cards.pdf\",\n      \"pages\": 1\n    }\n  ],\n  \"failed\": [],\n  \"ok\": true\n}\n",
     "stderr": ""
   },
   "cli_export_files": [
@@ -51,10 +51,14 @@
   ],
   "cli_watermark": {
     "returncode": 0,
-    "stdout": "{\n  \"app\": \"Polaroid Tool\",\n  \"version\": \"2.1.0\",\n  \"input_files\": 1,\n  \"jobs\": 1,\n  \"outputs\": [\n    {\n      \"format\": \"jpg\",\n      \"files\": 1\n    }\n  ],\n  \"failed\": [],\n  \"ok\": true\n}\n",
+    "stdout": "{\n  \"app\": \"Polaroid Tool\",\n  \"version\": \"2.2.0\",\n  \"input_files\": 1,\n  \"jobs\": 1,\n  \"outputs\": [\n    {\n      \"format\": \"jpg\",\n      \"files\": 1\n    }\n  ],\n  \"failed\": [],\n  \"ok\": true\n}\n",
     "stderr": ""
   },
   "cli_watermark_changed_bytes": true,
+  "cli_dpi_size": [
+    520,
+    632
+  ],
   "portable_contents": [
     "CHANGELOG.md",
     "LICENSE",
@@ -67,12 +71,12 @@
     "_internal"
   ],
   "portable_welcome": {
-    "pid": 10876,
+    "pid": 16628,
     "poll": null,
     "windows": [
       {
-        "hwnd": 16582548,
-        "pid": 10876,
+        "hwnd": 1837128,
+        "pid": 16628,
         "title": "Добро пожаловать в Polaroid Tool",
         "cls": "Qt6121QWindowIcon",
         "rect": [
@@ -83,8 +87,8 @@
         ]
       },
       {
-        "hwnd": 9176170,
-        "pid": 10876,
+        "hwnd": 20711068,
+        "pid": 16628,
         "title": "Polaroid Tool",
         "cls": "Qt6121QWindowIcon",
         "rect": [
@@ -100,11 +104,11 @@
     "log_exists": true,
     "settings_language": "ru",
     "onboarding_seen": false,
-    "log_tail": "2026-12-22 23:07:37,183 | MainThread | INFO | Шрифт интерфейса: Segoe UI Variable Text\n2026-12-22 23:07:37,251 | polaroid-vsync | INFO | FrameClock: DWM-поток запущен\n2026-12-22 23:07:37,251 | MainThread | INFO | Программа запущена\n2026-12-22 23:07:37,464 | fonts | INFO | Найдено шрифтов: 312\n"
+    "log_tail": "2026-12-22 23:50:35,429 | MainThread | INFO | Шрифт интерфейса: Segoe UI Variable Text\n2026-12-22 23:50:35,529 | polaroid-vsync | INFO | FrameClock: DWM-поток запущен\n2026-12-22 23:50:35,529 | MainThread | INFO | Программа запущена\n2026-12-22 23:50:35,809 | fonts | INFO | Найдено шрифтов: 312\n"
   },
   "portable_cli": {
     "returncode": 0,
-    "stdout": "2.1.0\n",
+    "stdout": "2.2.0\n",
     "stderr": ""
   }
 }
