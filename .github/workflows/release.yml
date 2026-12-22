@@ -1,0 +1,56 @@
+name: windows-release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install build dependencies
+        run: python -m pip install -r requirements.txt pyinstaller
+
+      - name: Build standalone exe, CLI exe and portable directory
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File tools/build_windows.ps1
+
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup --no-progress -y
+
+      - name: Build installer
+        shell: powershell
+        run: |
+          $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) {
+            $iscc = (Get-ChildItem "C:\Program Files (x86)\Inno Setup*\ISCC.exe" |
+                     Select-Object -First 1).FullName
+          }
+          if (-not $iscc) { throw "ISCC.exe не найден" }
+          & $iscc tools\PolaroidTool.iss
+
+      - name: Assemble clean release folder
+        run: python tools/make_release.py --out release\PolaroidTool-2.2.0
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PolaroidTool-2.2.0-windows-x64
+          path: release/PolaroidTool-2.2.0/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/PolaroidTool-2.2.0/*
+          generate_release_notes: true
