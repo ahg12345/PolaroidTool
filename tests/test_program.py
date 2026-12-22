@@ -257,7 +257,7 @@ class ImageInputTests(unittest.TestCase):
         self.assertEqual((result["pages"], len(result["failed"])), (1, 0))
 
     def test_required_gui_and_translation_tools_import(self):
-        self.assertEqual(m.APP_VERSION, "2.0.0")
+        self.assertEqual(m.APP_VERSION, "2.1.0")
         self.assertEqual(m.PX_PER_MM_EXPORT, 300 / 25.4)
         m.load_settings()
         self.assertEqual(m.SETTINGS["bleed_v"], 2)

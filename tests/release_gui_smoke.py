@@ -242,6 +242,69 @@ report["language_switch"] = {
 if "folder" not in english_add.lower() or "папк" not in win.add_button.text().lower():
     raise RuntimeError(f"Переключение языка не сработало: {report['language_switch']}")
 
+# 10b. Новинки 2.1: порядок фото, поворот влево, цветокоррекция, водяной знак.
+win.list.setCurrentRow(0)
+pump(app, 0.15)
+names_before = [p.name for p in win.order]
+win.move_current_photo(1)
+names_moved = [p.name for p in win.order]
+if names_moved != [names_before[1], names_before[0]]:
+    raise RuntimeError(f"Перемещение фото не сработало: {names_before} -> {names_moved}")
+win.sort_photos("name_asc")
+names_sorted = [p.name for p in win.order]
+if names_sorted != sorted(names_sorted):
+    raise RuntimeError(f"Сортировка не сработала: {names_sorted}")
+win.list.setCurrentRow(0)
+pump(app, 0.15)
+rot_before = win.cur.rot
+win.rotate_photo_left()
+pump(app, 0.2)
+if win.cur.rot != (rot_before - 1) % 4:
+    raise RuntimeError("Поворот влево не изменил угол")
+preview_before = win.preview.grab().toImage()
+win.cur.adjust.update({"brightness": 25, "contrast": 15,
+                       "saturation": 10, "warmth": 20})
+win.refresh_effect()
+win.preview.watermark_text = "Автор"
+win.preview.update()
+pump(app, 0.2)
+mark_shot = win.preview.grab()
+mark_shot.save(str(OUT / "new_features_preview.png"))
+preview_changed = preview_before != mark_shot.toImage()
+report["features_2_1"] = {
+    "order_move": [names_before, names_moved],
+    "sorted": names_sorted,
+    "rotate_left": [rot_before, win.cur.rot],
+    "adjust": dict(win.cur.adjust),
+    "watermark_preview": bool(win.preview.watermark_text),
+    "preview_changed": preview_changed,
+}
+if not preview_changed:
+    raise RuntimeError("Цветокоррекция/водяной знак не изменили предпросмотр")
+orig_dialog_exec = m.QDialog.exec
+orig_get_text = m.dlg_get_text
+
+def auto_adjust_exec(dialog):
+    sliders = dialog.findChildren(m.GlassSlider)
+    if sliders:
+        sliders[0].setValue(33, animate=False, emit=True)
+    return m.QDialog.DialogCode.Accepted
+
+try:
+    m.QDialog.exec = auto_adjust_exec
+    win.open_adjust_dialog()
+    m.dlg_get_text = lambda *a, **k: ("Автор", True)
+    win.set_watermark_dialog()
+finally:
+    m.QDialog.exec = orig_dialog_exec
+    m.dlg_get_text = orig_get_text
+pump(app, 0.2)
+report["features_2_1"]["adjust_dialog_applied"] = win.cur.adjust["brightness"] == 33
+report["features_2_1"]["watermark_dialog_applied"] = win.watermark_text == "Автор"
+if not (win.cur.adjust["brightness"] == 33
+        and win.watermark_text == "Автор"):
+    raise RuntimeError(f"Диалоги новых функций не сработали: {report['features_2_1']}")
+
 # 11. Иконка окна и приветственная инструкция первого запуска.
 welcome = m.WelcomeDialog(win)
 welcome.show()

@@ -1,6 +1,6 @@
-; Inno Setup 7 script for Polaroid Tool 2.0.0
+; Inno Setup 7 script for Polaroid Tool 2.1.0
 #define MyAppName "Polaroid Tool"
-#define MyAppVersion "2.0.0"
+#define MyAppVersion "2.1.0"
 #define MyAppPublisher "Polaroid Tool contributors"
 #define MyAppExeName "PolaroidTool.exe"
 
@@ -23,7 +23,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist\installer
-OutputBaseFilename=PolaroidTool-Setup-2.0.0
+OutputBaseFilename=PolaroidTool-Setup-2.1.0
 SetupIconFile=..\assets\polaroid_tool.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}

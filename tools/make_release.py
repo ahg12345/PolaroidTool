@@ -9,7 +9,7 @@ import stat
 import zipfile
 from pathlib import Path
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -100,28 +100,28 @@ def build_source_zip(destination):
     return destination
 
 
-START_HERE = """POLAROID TOOL 2.0.0 — ЧТО ВЫБРАТЬ
+START_HERE = """POLAROID TOOL 2.1.0 — ЧТО ВЫБРАТЬ
 =========================================
 
 1) Обычная установка (рекомендуется)
-   Запустите: PolaroidTool-Setup-2.0.0.exe
+   Запустите: PolaroidTool-Setup-2.1.0.exe
    Устанавливается для текущего пользователя, права администратора не нужны.
    Будет создан ярлык в «Пуск», по желанию — на рабочем столе и ассоциации
    файлов .ptproj / .ptpack. Удаление — через «Программы и компоненты».
 
 2) Portable (без установки)
-   Распакуйте PolaroidTool-Portable-2.0.0.zip целиком в любую папку
+   Распакуйте PolaroidTool-Portable-2.1.0.zip целиком в любую папку
    и запустите PolaroidTool.exe. Настройки, проекты и логи будут храниться
    рядом с exe. Папку _internal не удаляйте и не разделяйте с exe.
    Внутри также есть консольный PolaroidToolCLI.exe.
 
 3) Один exe без установки
-   PolaroidTool-2.0.0-windows-x64.exe — самодостаточный файл.
+   PolaroidTool-2.1.0-windows-x64.exe — самодостаточный файл.
    При первом запуске он создаст settings.json и custom_styles.json рядом с собой.
 
 4) Командная строка (пакетная обработка без GUI)
-   PolaroidToolCLI-2.0.0.exe --help
-   PolaroidToolCLI-2.0.0.exe --input "C:\\photos" --output "C:\\out" --formats pdf,jpg,zip
+   PolaroidToolCLI-2.1.0.exe --help
+   PolaroidToolCLI-2.1.0.exe --input "C:\\photos" --output "C:\\out" --formats pdf,jpg,zip
    (для установленной версии: PolaroidToolCLI.exe --help)
 
 ПЕРВЫЙ ЗАПУСК
@@ -132,7 +132,7 @@ START_HERE = """POLAROID TOOL 2.0.0 — ЧТО ВЫБРАТЬ
 
 ЦЕЛОСТНОСТЬ ФАЙЛОВ
    SHA256SUMS.txt — контрольные суммы. В PowerShell:
-   Get-FileHash .\\PolaroidTool-Setup-2.0.0.exe -Algorithm SHA256
+   Get-FileHash .\\PolaroidTool-Setup-2.1.0.exe -Algorithm SHA256
    Сравните с соответствующей строкой в SHA256SUMS.txt.
 
 ПОДПИСЬ
@@ -211,7 +211,7 @@ def main():
 
     lines = []
     manifest = {"app": "Polaroid Tool", "version": VERSION,
-                "built": "2026-12-21", "files": []}
+                "built": "2026-12-22", "files": []}
     for name, path in artifacts.items():
         digest = sha256(path)
         lines.append(f"{digest}  {name}")

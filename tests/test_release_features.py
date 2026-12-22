@@ -85,6 +85,25 @@ class ReleaseFeatureTests(unittest.TestCase):
             self.assertEqual(len([n for n in archive.namelist()
                                   if n.endswith(".jpg")]), 2)
 
+    def test_color_adjustments_and_author_watermark(self):
+        base = m.render_card_image(self.job(), self.font_path)
+        same = m.render_card_image(
+            self.job(adjust=dict(m.ADJUST_DEFAULTS)), self.font_path)
+        self.assertEqual(base.tobytes(), same.tobytes())
+        tuned = m.render_card_image(
+            self.job(adjust={"brightness": 30, "contrast": 20,
+                             "saturation": 15, "warmth": 35}),
+            self.font_path)
+        self.assertNotEqual(base.tobytes(), tuned.tobytes())
+        mark = m.render_card_image(
+            self.job(watermark="Автор снимка"), self.font_path)
+        self.assertNotEqual(base.tobytes(), mark.tobytes())
+        self.assertEqual(
+            m.normalize_adjust({"brightness": 999, "contrast": "x",
+                                "saturation": -500, "warmth": 42}),
+            {"brightness": 100, "contrast": 0,
+             "saturation": -100, "warmth": 42})
+
     def test_print_sheets_pdf_and_png(self):
         job = self.job()
         pdf = self.dir / "a4.pdf"

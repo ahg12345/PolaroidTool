@@ -66,6 +66,36 @@
     "english_add_button": "Add folder",
     "back_to_russian": "Добавить папку"
   },
+  "features_2_1": {
+    "order_move": [
+      [
+        "01_sample-1.jpg",
+        "02_sample-3.jpg"
+      ],
+      [
+        "02_sample-3.jpg",
+        "01_sample-1.jpg"
+      ]
+    ],
+    "sorted": [
+      "01_sample-1.jpg",
+      "02_sample-3.jpg"
+    ],
+    "rotate_left": [
+      0,
+      3
+    ],
+    "adjust": {
+      "brightness": 25,
+      "contrast": 15,
+      "saturation": 10,
+      "warmth": 20
+    },
+    "watermark_preview": true,
+    "preview_changed": true,
+    "adjust_dialog_applied": true,
+    "watermark_dialog_applied": true
+  },
   "welcome_dialog": {
     "title": "Добро пожаловать в Polaroid Tool",
     "icon_ok": true,

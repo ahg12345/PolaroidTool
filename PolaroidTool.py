@@ -126,7 +126,7 @@ STYLE_PRESETS_FILE = SCRIPT_DIR / "style_presets.json"
 PROJECT_FILTER = "Проект Polaroid Tool (*.ptproj)"
 PACK_FILTER = "Проект Polaroid Tool одним файлом (*.ptpack)"
 PRESET_FILTER = "Пресеты оформления (*.ptpreset)"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.1.0"
 SAMPLES_DIR = RESOURCE_DIR / "samples"
 SAMPLES_URL = "https://picsum.photos/seed/{seed}/1200/1200"
 SAMPLE_COUNT = 12
@@ -1378,6 +1378,7 @@ def render_card_image(job, font_path):
     effect = job.get("effect")
     if effect:
         photo = apply_effect(photo, effect["params"], effect["tone"])
+    photo = apply_adjustments(photo, job.get("adjust"))
 
     card = Image.new("RGB", (card_w, card_h), "white")
     card.paste(photo, (round(style.left * k), round(style.top * k)))
@@ -1395,6 +1396,24 @@ def render_card_image(job, font_path):
                                      - image.width / 2),
                                round(offset + layout[1] * trim_h
                                      - image.height / 2)), image)
+
+    mark = str(job.get("watermark") or "").strip()
+    if mark and font_path:
+        font_px = max(10, round(style.w * k * 0.035))
+        max_width = style.w * k * 0.75
+        while font_px > 6 and get_font(font_path, font_px).getlength(mark) > max_width:
+            font_px -= 1
+        mark_font = get_font(font_path, font_px)
+        bbox = mark_font.getbbox(mark)
+        text_w, text_h = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        margin = max(2, round(style.w * k * 0.035))
+        offset = round(bleed * k)
+        x = offset + round(style.w * k) - margin - text_w - bbox[0]
+        y = offset + round(style.h * k) - margin - text_h - bbox[1]
+        overlay = Image.new("RGBA", card.size, (0, 0, 0, 0))
+        ImageDraw.Draw(overlay).text(
+            (x, y), mark, font=mark_font, fill=(45, 45, 45, 135))
+        card = Image.alpha_composite(card.convert("RGBA"), overlay).convert("RGB")
 
     return card
 
@@ -1946,6 +1965,51 @@ FX_KEYS = (
     ("vignette", "Виньетка", 0, 100, 0),
 )
 FX_NEUTRAL = {key: neutral for key, _, _, _, neutral in FX_KEYS}
+
+# Ручная цветокоррекция конкретного фото (не зависит от выбранного эффекта).
+ADJUST_DEFAULTS = {"brightness": 0, "contrast": 0,
+                   "saturation": 0, "warmth": 0}
+
+
+def normalize_adjust(values):
+    out = dict(ADJUST_DEFAULTS)
+    if isinstance(values, dict):
+        for key in out:
+            try:
+                out[key] = max(-100, min(100, int(values.get(key, 0))))
+            except (TypeError, ValueError):
+                out[key] = 0
+    return out
+
+
+def adjust_is_default(values):
+    return all(v == 0 for v in normalize_adjust(values).values())
+
+
+def apply_adjustments(image, values):
+    """Яркость/контраст/насыщенность/тепло в диапазоне -100…+100."""
+    adjust = normalize_adjust(values)
+    if adjust_is_default(adjust):
+        return image
+    out = image.convert("RGB")
+    if adjust["brightness"]:
+        out = ImageEnhance.Brightness(out).enhance(
+            max(0.0, 1 + adjust["brightness"] / 100))
+    if adjust["contrast"]:
+        out = ImageEnhance.Contrast(out).enhance(
+            max(0.0, 1 + adjust["contrast"] / 100))
+    if adjust["saturation"]:
+        out = ImageEnhance.Color(out).enhance(
+            max(0.0, 1 + adjust["saturation"] / 100))
+    warm = adjust["warmth"]
+    if warm:
+        red_gain = 1 + warm * 0.0018
+        blue_gain = 1 - warm * 0.0018
+        r, g, b = out.split()
+        r = r.point([min(255, round(i * red_gain)) for i in range(256)])
+        b = b.point([min(255, round(i * blue_gain)) for i in range(256)])
+        out = Image.merge("RGB", (r, g, b))
+    return out
 
 
 def _fx(name, tone=(1.0, 1.0, 1.0), **params):
@@ -4554,6 +4618,7 @@ class Item:
         self.failed = False
         self.error = ""
         self.favorite = False
+        self.adjust = dict(ADJUST_DEFAULTS)
 
 
 class Preview(QWidget):
@@ -4604,6 +4669,7 @@ class Preview(QWidget):
         self._compare_hover = False
         self._rot_pressed = False
         self.hints_enabled = True
+        self.watermark_text = ""
         self.fx_item = None
         self.fx_image = None
         self.fx_params = None
@@ -4815,6 +4881,24 @@ class Preview(QWidget):
                               Qt.PenStyle.DashLine))
                 p.setBrush(Qt.BrushStyle.NoBrush)
                 p.drawRoundedRect(self._caption_rect, 6, 6)
+
+        mark = self.watermark_text.strip()
+        if mark and self.font_path:
+            mark_font = QFont(self.font())
+            mark_font.setPixelSize(max(8, round(self.style.w * k * 0.035)))
+            p.setFont(mark_font)
+            p.setPen(QColor(45, 45, 45, int(135 * fade)))
+            mark_margin = max(4.0, self.style.w * k * 0.035)
+            mark_offset = bleed * k
+            mark_rect = QRectF(card.x() + mark_offset,
+                               card.y() + mark_offset,
+                               self.style.w * k,
+                               self.style.h * k).adjusted(
+                                   mark_margin, mark_margin,
+                                   -mark_margin, -mark_margin)
+            p.drawText(mark_rect,
+                       Qt.AlignmentFlag.AlignRight
+                       | Qt.AlignmentFlag.AlignBottom, mark)
 
         hint = self.fx.get("hint")
         if hint > 0.01 and dim < 0.5 and self.hints_enabled:
@@ -6547,6 +6631,7 @@ class MainWindow(QMainWindow):
         self._autosave_timer.timeout.connect(self._autosave_now)
         self._favorites_only = False
         self._add_menu = None
+        self.watermark_text = ""
 
         self.build()
         self.connect_signals()
@@ -6608,6 +6693,7 @@ class MainWindow(QMainWindow):
                 "h": item.h, "v": item.v, "zoom": item.zoom,
                 "caption": item.caption, "layout": list(item.layout),
                 "orientation": item.orientation, "rot": item.rot,
+                "adjust": dict(item.adjust),
             }
         fx_params = {eid: dict(values) for eid, values
                      in SETTINGS["fx_params"].items()
@@ -6617,6 +6703,7 @@ class MainWindow(QMainWindow):
             "current": self.cur.path if self.cur is not None else None,
             "effect": self.effect_id,
             "fx_params": fx_params,
+            "watermark": self.watermark_text,
         }
 
     def _remember_undo(self, key=None):
@@ -6661,6 +6748,8 @@ class MainWindow(QMainWindow):
             SETTINGS["fx_params"] = {
                 eid: dict(values) for eid, values
                 in snapshot.get("fx_params", {}).items()}
+            self.watermark_text = str(snapshot.get("watermark", ""))
+            self.preview.watermark_text = self.watermark_text
             for path, state in snapshot["items"].items():
                 item = self.items.get(path)
                 if item is None or item.src is None:
@@ -6682,6 +6771,7 @@ class MainWindow(QMainWindow):
                 item.layout = list(state["layout"])
                 item.orientation = state["orientation"]
                 item.rot = int(state["rot"])
+                item.adjust = normalize_adjust(state.get("adjust"))
 
             target_path = snapshot.get("current")
             target = self.items.get(target_path) if target_path is not None else None
@@ -7601,20 +7691,27 @@ class MainWindow(QMainWindow):
 
     def refresh_effect(self):
         item, eid = self.cur, self.effect_id
-        if item is None or item.src is None or eid is None:
+        if item is None or item.src is None:
             self.preview.set_effect(None, None, None)
             return
-        params = effect_params(eid)
+        adjust = normalize_adjust(getattr(item, "adjust", None))
+        if eid is None and adjust_is_default(adjust):
+            self.preview.set_effect(None, None, None)
+            return
         try:
-            result = fx_color(self.fx_source(item), params,
-                              EFFECTS[eid]["tone"])
+            result = self.fx_source(item)
+            if eid is not None:
+                params = effect_params(eid)
+                result = fx_color(result, params, EFFECTS[eid]["tone"])
+            result = apply_adjustments(result, adjust)
             image = pil_to_qimage(result)
         except Exception:
             logger.exception("Ошибка применения эффекта")
             self.preview.set_effect(None, None, None)
             self.set_status("Не удалось применить эффект, см. лог")
             return
-        self.preview.set_effect(item, image, params)
+        self.preview.set_effect(item, image,
+                                effect_params(eid) if eid is not None else None)
 
     def effect_job(self):
         if self.effect_id is None:
@@ -7706,6 +7803,8 @@ class MainWindow(QMainWindow):
         self.redo_action.setEnabled(False)
         edit_menu.addSeparator()
         self.add_action(edit_menu, "Повернуть фото", self.rotate_photo, "R")
+        self.add_action(edit_menu, "Повернуть фото влево",
+                        self.rotate_photo_left, "Shift+R")
         self.add_action(edit_menu, "Сбросить кадрирование", self.reset_crop,
                         "Ctrl+0")
         self.add_action(edit_menu, "Центрировать по объекту",
@@ -7718,6 +7817,10 @@ class MainWindow(QMainWindow):
                         "Ctrl+Shift+F")
         self.add_action(edit_menu, "Выключить эффект",
                         lambda: self._select_effect_with_undo(None))
+        self.add_action(edit_menu, "Цветокоррекция…",
+                        self.open_adjust_dialog, "Ctrl+Shift+B")
+        self.add_action(edit_menu, "Подпись автора (водяной знак)…",
+                        self.set_watermark_dialog)
         self.add_action(edit_menu, "Подписи по шаблону…",
                         self.apply_caption_template_dialog)
         edit_menu.addSeparator()
@@ -7727,6 +7830,19 @@ class MainWindow(QMainWindow):
                         self.orientation_auto_all)
         self.add_action(edit_menu, "Применить положение подписи ко всем",
                         self.apply_layout_to_all)
+        self.add_action(edit_menu, "Переместить фото выше",
+                        lambda: self.move_current_photo(-1), "Alt+Up")
+        self.add_action(edit_menu, "Переместить фото ниже",
+                        lambda: self.move_current_photo(1), "Alt+Down")
+        sort_menu = add_menu_tr(edit_menu, "Сортировать фотографии")
+        self.add_action(sort_menu, "По имени: А → Я",
+                        lambda: self.sort_photos("name_asc"))
+        self.add_action(sort_menu, "По имени: Я → А",
+                        lambda: self.sort_photos("name_desc"))
+        self.add_action(sort_menu, "Сначала новые (дата файла)",
+                        lambda: self.sort_photos("date_new"))
+        self.add_action(sort_menu, "Сначала старые (дата файла)",
+                        lambda: self.sort_photos("date_old"))
         self.add_action(edit_menu, "Добавить/убрать из избранного",
                         self.toggle_favorite, "Ctrl+D")
         edit_menu.addSeparator()
@@ -8151,7 +8267,8 @@ class MainWindow(QMainWindow):
                           "zoom": it.zoom, "caption": it.caption,
                           "layout": list(it.layout),
                           "orientation": it.orientation, "rot": it.rot,
-                          "favorite": bool(it.favorite)})
+                          "favorite": bool(it.favorite),
+                          "adjust": dict(it.adjust)})
         current = None
         if self.cur is not None:
             current = [e["path"] for e in items].index(str(self.cur.path)) \
@@ -8165,6 +8282,7 @@ class MainWindow(QMainWindow):
                 "style": self.style_spec(), "orient_mode": self.orient_mode,
                 "effect": effect,
                 "font": self.font_combo.currentText(), "current": current,
+                "watermark": self.watermark_text,
                 "items": items}
 
     def save_project(self, save_as=False):
@@ -8221,6 +8339,8 @@ class MainWindow(QMainWindow):
 
         self.clear_files()
         self.restore_style(data.get("style") or {})
+        self.watermark_text = str(data.get("watermark") or "")[:80]
+        self.preview.watermark_text = self.watermark_text
         mode = data.get("orient_mode")
         self.orient_mode = mode if mode in ("portrait", "landscape") else None
 
@@ -8283,7 +8403,10 @@ class MainWindow(QMainWindow):
             ("Ctrl+E", "Экспорт в PDF"), ("Ctrl+P", "Печать"),
             ("Ctrl+Shift+E", "Экспорт текущей карточки"),
             ("Ctrl+Shift+Del", "Очистить список"),
-            ("R", "Повернуть фото"), ("Ctrl+0", "Сбросить кадрирование"),
+            ("R / Shift+R", "Повернуть вправо / влево"),
+            ("Ctrl+0", "Сбросить кадрирование"),
+            ("Ctrl+Shift+B", "Цветокоррекция фото"),
+            ("Alt+Up / Alt+Down", "Переместить фото в списке"),
             ("Ctrl+Shift+F", "Настроить выбранный эффект"),
             ("Del", "Удалить выбранное фото"),
             ("Ctrl+=  /  Ctrl+-", "Масштаб фото"),
@@ -8363,6 +8486,210 @@ class MainWindow(QMainWindow):
         if SETTINGS["fx_thumb_photo"]:
             self.refresh_effect_thumbs()
         self.preview.update()
+
+    def rotate_photo_left(self):
+        """Поворот снимка против часовой стрелки (рамка и подпись на месте)."""
+        item = self.cur
+        if item is None or item.src is None:
+            return
+        self._remember_undo()
+        item.rot = (item.rot - 1) % 4
+        item.src = rotate_qimage(item.src, -1)
+        if item.back is not None:
+            item.back = rotate_qimage(item.back, -1)
+        item.auto = (0, 0)
+        item.h, item.v, item.zoom = 0, 0, 100
+        row = self.order.index(item.path)
+        self.list.item(row).setIcon(QIcon(rounded_pixmap(
+            center_square(item.src), THUMB_PX, 22)))
+        self.preview.set_crop(0, 0, 100)
+        self.sync_sliders(animate=True)
+        self.backdrop.set_image(item.back)
+        self.refresh_effect()
+        if SETTINGS["fx_thumb_photo"]:
+            self.refresh_effect_thumbs()
+        self.preview.update()
+
+    def move_current_photo(self, delta):
+        item = self.cur
+        if (item is None or item.src is None or self.loading or self.exporting
+                or len(self.order) < 2):
+            return
+        row = self.order.index(item.path)
+        target = row + int(delta)
+        if target < 0 or target >= len(self.order):
+            self.set_status("Фото уже в начале списка" if target < 0
+                            else "Фото уже в конце списка")
+            return
+        self.list.blockSignals(True)
+        path = self.order.pop(row)
+        self.order.insert(target, path)
+        entry = self.list.takeItem(row)
+        self.list.insertItem(target, entry)
+        self.list.setCurrentRow(target)
+        self.list.blockSignals(False)
+        self.on_row(target)
+        self._schedule_autosave()
+        self.set_status(f"Фото перемещено: {target + 1} из {len(self.order)}")
+
+    def sort_photos(self, mode):
+        if len(self.order) < 2 or self.loading or self.exporting:
+            return
+        order = list(self.order)
+        if mode == "name_asc":
+            order.sort(key=lambda p: (p.name.casefold(), str(p).casefold()))
+        elif mode == "name_desc":
+            order.sort(key=lambda p: (p.name.casefold(), str(p).casefold()),
+                       reverse=True)
+        elif mode in ("date_new", "date_old"):
+            def mtime(p):
+                try:
+                    return p.stat().st_mtime
+                except OSError:
+                    return 0
+            order.sort(key=mtime, reverse=(mode == "date_new"))
+        if order == self.order:
+            self.set_status("Порядок фотографий не изменился")
+            return
+        entries = {}
+        self.list.blockSignals(True)
+        for path in self.order:
+            entries[path] = self.list.takeItem(0)
+        self.order[:] = order
+        for path in self.order:
+            entry = entries[path]
+            if entry is not None:
+                self.list.addItem(entry)
+        if self.cur is not None and self.cur.path in self.order:
+            self.list.setCurrentRow(self.order.index(self.cur.path))
+        self.list.blockSignals(False)
+        if self.cur is not None:
+            self.on_row(self.list.currentRow())
+        self._schedule_autosave()
+        self.set_status("Фотографии отсортированы")
+
+    def open_adjust_dialog(self):
+        """Живая цветокоррекция текущего фото с отменой и применением ко всем."""
+        item = self.cur
+        if item is None or item.src is None or self.loading or self.exporting:
+            return
+        original_all = {p: dict(it.adjust) for p, it in self.items.items()}
+        self._remember_undo()
+        undo_depth = len(self._undo_stack)
+        dialog = QDialog(self)
+        dialog.setWindowTitle(tr("Цветокоррекция"))
+        dialog.setWindowIcon(app_icon())
+        dialog.setModal(True)
+        dialog.setMinimumWidth(500)
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(22, 20, 22, 18)
+        layout.setSpacing(10)
+        hint = QLabel(tr("Двигайте ползунки — предпросмотр обновляется сразу. "
+                         "Нажмите «Готово», чтобы сохранить настройки."))
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        sliders, values = {}, {}
+        names = (("brightness", "Яркость"), ("contrast", "Контраст"),
+                 ("saturation", "Насыщенность"), ("warmth", "Тепло"))
+
+        def changed(key, value):
+            cur = self.cur
+            if cur is not item:
+                return
+            cur.adjust[key] = int(value)
+            values[key].setText("0" if value == 0 else f"{value:+d}")
+            self.refresh_effect()
+            self._schedule_autosave()
+
+        for key, title in names:
+            line = QHBoxLayout()
+            line.setSpacing(12)
+            name_label = QLabel(tr(title))
+            name_label.setFixedWidth(130)
+            slider = GlassSlider(-100, 100, item.adjust.get(key, 0))
+            value_label = QLabel("0" if item.adjust.get(key, 0) == 0
+                                 else f"{item.adjust.get(key, 0):+d}")
+            value_label.setFixedWidth(44)
+            slider.valueChanged.connect(
+                lambda v, k=key: changed(k, v))
+            sliders[key], values[key] = slider, value_label
+            line.addWidget(name_label)
+            line.addWidget(slider, 1)
+            line.addWidget(value_label)
+            layout.addLayout(line)
+
+        buttons = QHBoxLayout()
+        buttons.setSpacing(8)
+        reset_btn = GlassButton("Сбросить")
+        all_btn = GlassButton("Ко всем фото")
+        cancel_btn = GlassButton("Отмена")
+        done_btn = GlassButton("Готово", primary=True)
+        buttons.addWidget(reset_btn)
+        buttons.addWidget(all_btn)
+        buttons.addStretch(1)
+        buttons.addWidget(cancel_btn)
+        buttons.addWidget(done_btn)
+        layout.addLayout(buttons)
+
+        def reset_values():
+            for k, slider in sliders.items():
+                slider.setValue(0, animate=True, emit=True)
+                values[k].setText("0")
+                item.adjust[k] = 0
+            self.refresh_effect()
+
+        def apply_all():
+            self._remember_undo()
+            snapshot = dict(item.adjust)
+            for it in self.items.values():
+                if it.src is not None:
+                    it.adjust = dict(snapshot)
+            self._schedule_autosave()
+            self.set_status("Цветокоррекция применена ко всем фото")
+
+        reset_btn.clicked.connect(reset_values)
+        all_btn.clicked.connect(apply_all)
+        cancel_btn.clicked.connect(dialog.reject)
+        done_btn.clicked.connect(dialog.accept)
+        accepted = dialog.exec() == QDialog.DialogCode.Accepted
+        dialog.deleteLater()
+        if not accepted:
+            for path, values_old in original_all.items():
+                it = self.items.get(path)
+                if it is not None:
+                    it.adjust = values_old
+            del self._undo_stack[undo_depth:]
+            if (self._undo_stack
+                    and self._undo_stack[-1] == self._undo_snapshot()):
+                self._undo_stack.pop()
+            self._update_undo_actions()
+            self.refresh_effect()
+            self._schedule_autosave()
+            return
+        self.refresh_effect()
+        self._schedule_autosave()
+        self.set_status("Цветокоррекция сохранена")
+
+    def set_watermark_dialog(self):
+        if not self.order:
+            return
+        text, ok = dlg_get_text(
+            self, "Подпись автора (водяной знак)",
+            "Небольшой текст в правом нижнем углу каждой карточки.\n"
+            "Оставьте поле пустым, чтобы убрать водяной знак:",
+            text=self.watermark_text)
+        if not ok:
+            return
+        new_text = str(text).strip()[:80]
+        if new_text == self.watermark_text:
+            return
+        self._remember_undo()
+        self.watermark_text = new_text
+        self.preview.watermark_text = new_text
+        self.preview.update()
+        self._schedule_autosave()
+        self.set_status("Водяной знак: " + new_text if new_text
+                        else "Водяной знак убран")
 
     def reset_crop(self):
         item = self.cur
@@ -8692,6 +9019,7 @@ class MainWindow(QMainWindow):
                 if isinstance(layout, list) and len(layout) == 3:
                     item.layout = [float(x) for x in layout]
                 item.favorite = bool(state.get("favorite", False))
+                item.adjust = normalize_adjust(state.get("adjust"))
 
             entry.setIcon(QIcon(rounded_pixmap(thumb, THUMB_PX, 22)))
             entry.setText(("★ " if item.favorite else "") + path.name)
@@ -8726,6 +9054,8 @@ class MainWindow(QMainWindow):
         self.items.clear()
         self.order.clear()
         self.cur = None
+        self.watermark_text = ""
+        self.preview.watermark_text = ""
         self.list.clear()
         self.preview.item = None
         self.preview.update()
@@ -8750,7 +9080,9 @@ class MainWindow(QMainWindow):
         return [{"path": it.path, "style": self.style_for(it),
                  "settings": (it.h, it.v, it.zoom), "caption": it.caption,
                  "layout": tuple(it.layout), "rot": it.rot,
-                 "effect": effect, "to_srgb": True} for it in ready]
+                 "effect": effect, "adjust": dict(it.adjust),
+                 "watermark": self.watermark_text, "to_srgb": True}
+                for it in ready]
 
     def open_print(self):
         if self.loading or self.exporting:
@@ -9238,6 +9570,14 @@ class MainWindow(QMainWindow):
             text="{index:02d}_{stem}")
         if not ok:
             return
+        quality = 100
+        if fmt in ("jpg", "webp"):
+            quality, ok = dlg_get_int(
+                self, title,
+                "Качество JPG/WebP (60–100, меньше — легче файл):",
+                100, 60, 100, 1)
+            if not ok:
+                return
         if zip_mode:
             target, _ = QFileDialog.getSaveFileName(
                 self, title, "polaroid_cards.zip", "ZIP (*.zip)")
@@ -9263,7 +9603,7 @@ class MainWindow(QMainWindow):
                 if zip_mode:
                     result = export_images_zip(
                         jobs, self.font_path, target, fmt, template,
-                        quality=100, cancel_event=self.cancel_event,
+                        quality=quality, cancel_event=self.cancel_event,
                         on_progress=progress)
                     count = len(result["files"])
                     failed = result["failed"]
@@ -9271,7 +9611,7 @@ class MainWindow(QMainWindow):
                 else:
                     result = export_image_batch(
                         jobs, self.font_path, target, fmt, template,
-                        quality=100, cancel_event=self.cancel_event,
+                        quality=quality, cancel_event=self.cancel_event,
                         on_progress=progress)
                     count = len(result["written"])
                     failed = result["failed"]
@@ -9665,6 +10005,8 @@ def cli_main(argv=None):
                         help="Имя системного шрифта или путь к TTF")
     parser.add_argument("--caption", default="",
                         help="Шаблон: {index} {total} {date} {exif_date} {stem}")
+    parser.add_argument("--watermark", default="",
+                        help="Подпись автора в правом нижнем углу карточки")
     parser.add_argument("--name-template", default="{index:02d}_{stem}")
     parser.add_argument("--quality", type=int, default=100)
     parser.add_argument("--no-recursive", action="store_true")
@@ -9747,7 +10089,8 @@ def cli_main(argv=None):
             jobs.append({
                 "path": path, "style": oriented, "settings": (0, 0, 100),
                 "caption": caption, "layout": list(default_layout(oriented)),
-                "rot": 0, "effect": effect, "to_srgb": True,
+                "rot": 0, "effect": effect,
+                "watermark": args.watermark.strip()[:80], "to_srgb": True,
             })
         except Exception as error:
             failed_build.append({"path": str(path), "error": str(error)})
